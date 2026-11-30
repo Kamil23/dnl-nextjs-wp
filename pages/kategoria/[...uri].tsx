@@ -3,7 +3,9 @@ import { GetStaticPaths, GetStaticProps } from 'next'
 import Container from '../../components/container'
 import InfiniteRecipes from '../../components/infinite-recipes'
 import Layout from '../../components/layout'
-import PostTitle from '../../components/post-title'
+import CategoryNav from '../../components/category-nav'
+import { ToolHeader } from '../../components/tool-ui'
+import { artykulow, przepisow } from '../../lib/plural'
 import {
   getCategoryByUri,
   getCategoriesWithCounts,
@@ -15,7 +17,8 @@ import { MENU_EDGES } from '../../lib/menu'
 import { SITE_URL, CATEGORY_POSTS_PER_PAGE as PER_PAGE } from '../../lib/constants'
 import WpSeo from '../../components/wp-seo'
 
-export default function CategoryPosts({ posts, category, page, totalPages, seo }) {
+export default function CategoryPosts({ posts, category, page, totalPages, seo, count }) {
+  const isRecipes = category?.uri?.startsWith('/kategoria/przepisy/')
   const baseUrl = `${SITE_URL}${category?.uri}`
 
   return (
@@ -29,7 +32,13 @@ export default function CategoryPosts({ posts, category, page, totalPages, seo }
           {page < totalPages && <link rel="next" href={`${baseUrl}page/${page + 1}/`} />}
         </Head>
         <article>
-          <PostTitle>{category?.name}</PostTitle>
+          <ToolHeader
+            eyebrow={isRecipes ? 'Kategoria' : 'Na blogu'}
+            title={category?.name ?? ''}
+            lead={count ? `${count} ${isRecipes ? przepisow(count) : artykulow(count)}${isRecipes ? ', każdy z kaloriami i makro na porcję.' : '.'}` : undefined}
+          />
+          {isRecipes && <CategoryNav active={category.uri} />}
+          <div className="mt-10" />
           <InfiniteRecipes
             key={`${category?.uri}-${page}`}
             initialPosts={posts}
@@ -78,6 +87,7 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
     props: {
       posts: pageRecipes.map(toListingEdge),
       category: JSON.parse(JSON.stringify(category)),
+      count: allRecipes.length,
       page,
       totalPages,
       seo: JSON.parse(

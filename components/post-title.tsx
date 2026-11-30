@@ -1,8 +1,14 @@
-export default function PostTitle({ children }) {
+import { stripEmoji } from '../lib/strip-emoji'
+
+// Page H1 in the Apple display scale. Emoji are display noise here - the
+// title tag / meta keep the original wording.
+export default function PostTitle({ children, center = false }: { children: string; center?: boolean }) {
   return (
     <h1
-      className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tighter leading-tight md:leading-none mt-12 mb-4 text-center md:text-left"
-      dangerouslySetInnerHTML={{ __html: children }}
+      className={`text-[40px] sm:text-[52px] lg:text-[64px] font-semibold leading-[1.04] tracking-[-0.04em] text-gray-900 mt-12 md:mt-20 mb-4 ${
+        center ? 'text-center' : 'text-left'
+      }`}
+      dangerouslySetInnerHTML={{ __html: stripEmoji(String(children ?? '')) }}
     />
   )
 }

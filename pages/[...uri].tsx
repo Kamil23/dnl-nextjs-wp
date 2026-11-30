@@ -6,7 +6,10 @@ import PostBody from '../components/post-body'
 import MoreStories from '../components/more-stories'
 import PostHeader from '../components/post-header'
 import PostTitle from '../components/post-title'
-import SectionSeparator from '../components/section-separator'
+import CategoryNav from '../components/category-nav'
+import { ToolHeader } from '../components/tool-ui'
+import { przepisow } from '../lib/plural'
+import SectionHeader from '../components/home/section-header'
 import Layout from '../components/layout'
 import Tags from '../components/tags'
 import RecipeHero from '../components/recipe/recipe-hero'
@@ -57,6 +60,7 @@ export default function Content({
   introHtml,
   seo,
   listingTitle,
+  listingCount,
   pageNum,
   totalPages,
   substitutions,
@@ -79,18 +83,18 @@ export default function Content({
               <div className="print:hidden">
                 <Breadcrumbs categories={post.categories.edges} title={post.title} />
               </div>
-              <div className="mt-6">
+              <div className="mt-6 md:mt-8">
                 <RecipeHero recipe={recipe} />
               </div>
 
               <section
                 id="przepis"
-                className="grid lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] gap-8 items-start scroll-mt-6 mb-4"
+                className="mt-16 md:mt-24 grid lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] gap-10 lg:gap-14 items-start scroll-mt-20"
               >
-                <div className="lg:sticky lg:top-6">
+                <div className="lg:sticky lg:top-20">
                   <IngredientsCard recipe={recipe} substitutions={substitutions ?? []} />
                   <SponsorCard sponsor={recipe.sponsor} />
-                  <div className="mt-6">
+                  <div className="mt-4 hidden lg:block">
                     <NewsletterSignup
                       source={
                         recipe.categories.some((c) => SWEET_CATEGORY_SLUGS.has(c.slug))
@@ -105,25 +109,34 @@ export default function Content({
                   <MacroTable recipe={recipe} />
                   <SubstitutionsCard items={substitutions ?? []} />
                   {recipe.videoUrl && (
-                    <div id="wideo" className="scroll-mt-6">
+                    <div id="wideo" className="scroll-mt-20">
                       <TikTokEmbed url={recipe.videoUrl} title={recipe.title} poster={recipe.heroImage} />
                     </div>
                   )}
                   <RatingWidget recipeId={recipe.id} rating={recipe.rating} />
                   <ShareCard url={post.link} mediaUrl={post.featuredImage?.node.sourceUrl} title={post.title} />
+                  <div className="mt-4 lg:hidden">
+                    <NewsletterSignup
+                      source={
+                        recipe.categories.some((c) => SWEET_CATEGORY_SLUGS.has(c.slug))
+                          ? 'recipe-slodkie'
+                          : 'recipe-slone'
+                      }
+                    />
+                  </div>
                 </div>
               </section>
 
               {introHtml && (
-                <div className="print:hidden mt-12">
-                  <h2 className="text-xl font-bold tracking-tight mb-4 max-w-2xl mx-auto">
+                <div className="print:hidden mt-20 md:mt-28">
+                  <h2 className="text-[28px] md:text-[32px] font-semibold tracking-[-0.025em] mb-2 max-w-prose mx-auto">
                     Kilka słów o tym przepisie
                   </h2>
                   <PostBody content={introHtml} />
                 </div>
               )}
 
-              <div className="print:hidden mt-12 max-w-2xl mx-auto">
+              <div className="print:hidden mt-20 max-w-prose mx-auto">
                 <CommentsSection recipeId={recipe.id} comments={recipe.comments} />
               </div>
 
@@ -134,15 +147,16 @@ export default function Content({
               </div>
             </article>
 
-            <div className="print:hidden">
-              <SectionSeparator />
-              <SearchHero compact />
+            <div className="print:hidden mt-24 md:mt-32">
               {morePosts.length > 0 && (
-                <>
-                  <h2 className="text-2xl font-bold tracking-tight mb-6">Zobacz też</h2>
-                  <MoreStories posts={morePosts} />
-                </>
+                <section className="mb-20 md:mb-28">
+                  <SectionHeader title="Zobacz też" moreHref="/przepisy/" moreLabel="Wszystkie przepisy" />
+                  <div className="mt-10">
+                    <MoreStories posts={morePosts} />
+                  </div>
+                </section>
               )}
+              <SearchHero compact />
             </div>
           </>
         ) : kind === 'recipe' ? (
@@ -162,14 +176,22 @@ export default function Content({
                 {post.tags.edges.length > 0 && <Tags tags={post.tags} />}
               </footer>
               <ShareBtns url={post.link} mediaUrl={post.featuredImage?.node.sourceUrl} title={post.title} />
-              <div className="mt-12 max-w-2xl mx-auto">
+              <div className="mt-20 max-w-prose mx-auto">
                 <CommentsSection recipeId={recipe.id} comments={recipe.comments} />
               </div>
             </article>
 
-            <SectionSeparator />
-            <SearchHero compact />
-            {morePosts.length > 0 && <MoreStories posts={morePosts} />}
+            <div className="print:hidden mt-24 md:mt-32">
+              {morePosts.length > 0 && (
+                <section className="mb-20 md:mb-28">
+                  <SectionHeader title="Zobacz też" moreHref="/przepisy/" moreLabel="Wszystkie przepisy" />
+                  <div className="mt-10">
+                    <MoreStories posts={morePosts} />
+                  </div>
+                </section>
+              )}
+              <SearchHero compact />
+            </div>
           </>
         ) : kind === 'listing' ? (
           <article>
@@ -188,7 +210,13 @@ export default function Content({
                 <link rel="next" href={`${SITE_URL}/przepisy/page/${pageNum + 1}/`} />
               )}
             </Head>
-            <PostTitle>{listingTitle}</PostTitle>
+            <ToolHeader
+              eyebrow="Wszystkie przepisy"
+              title={listingTitle}
+              lead={listingCount ? `${listingCount} ${przepisow(listingCount)}, każdy z kaloriami i makro na porcję.` : undefined}
+            />
+            <CategoryNav active="/przepisy/" />
+            <div className="mt-10" />
             <InfiniteRecipes
               key={pageNum}
               initialPosts={morePosts}
@@ -198,9 +226,11 @@ export default function Content({
             />
           </article>
         ) : (
-          <article>
-            <PostTitle>{page.title}</PostTitle>
-            <PostBody content={page.contentHtml} />
+          <article className="max-w-prose mx-auto">
+            <PostTitle center={false}>{page.title}</PostTitle>
+            <div className="mt-8 [&>div]:max-w-none">
+              <PostBody content={page.contentHtml} />
+            </div>
           </article>
         )}
       </Container>
@@ -246,6 +276,7 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
       props: {
         kind: 'listing',
         listingTitle: wpPage?.title ?? 'Przepisy',
+        listingCount: allRecipes.length,
         morePosts: pageRecipes.map(toListingEdge),
         pageNum,
         totalPages,
@@ -260,7 +291,7 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
     const all = await listPublishedRecipes()
     const morePosts = all
       .filter((r) => r.uri !== recipe.uri)
-      .slice(0, 4)
+      .slice(0, 6)
       .map(toListingEdge)
     const substitutions = await listApprovedSubstitutions(recipe.id)
 

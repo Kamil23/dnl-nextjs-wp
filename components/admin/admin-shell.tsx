@@ -120,6 +120,9 @@ export default function AdminShell({ title, children }: { title: string; childre
   return (
     <div className="min-h-screen bg-gray-50">
       <Head>
+        {/* Logo panelu w Pacifico - font ładowany tylko w adminie */}
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet" />
         <title>{`${title} - Panel Dieta na luzie`}</title>
         <meta name="robots" content="noindex, nofollow" />
       </Head>

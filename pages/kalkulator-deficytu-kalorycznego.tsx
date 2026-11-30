@@ -5,7 +5,8 @@ import Container from '../components/container'
 import Layout from '../components/layout'
 import NewsletterSignup from '../components/newsletter-signup'
 import CalculatorLinks from '../components/calculator-links'
-import PostTitle from '../components/post-title'
+import BodyForm from '../components/body-form'
+import { BigStat, EmptyResult, ResultCard, ResultRow, Segmented, ToolFaq, ToolHeader, ToolLayout } from '../components/tool-ui'
 import { MENU_EDGES } from '../lib/menu'
 import { SITE_TITLE, SITE_URL } from '../lib/constants'
 import {
@@ -66,9 +67,6 @@ export default function DeficitCalculator() {
   const bmr = valid ? mifflinBmr(sex, w, h, a) : null
   const cpm = bmr ? tdee(bmr, ACTIVITY_LEVELS[activity].factor) : null
 
-  const inputCls =
-    'border border-gray-300 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-gray-400'
-
   return (
     <Layout menu={MENU_EDGES} preview={false}>
       <Head>
@@ -86,97 +84,56 @@ export default function DeficitCalculator() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       </Head>
       <Container>
-        <article className="max-w-xl mx-auto mb-24">
-          <PostTitle>Kalkulator deficytu kalorycznego</PostTitle>
-          <p className="text-gray-600 mb-8">
-            Żeby chudnąć, trzeba jeść mniej, niż wynosi dzienne zapotrzebowanie.
-            Policz swój deficyt i zobacz, ile kalorii jeść oraz jak szybko
-            zejdzie waga przy różnym tempie.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-            <label className="block">
-              <span className="text-sm text-gray-700">Płeć</span>
-              <select value={sex} onChange={(e) => setSex(e.target.value as Sex)} className={inputCls}>
-                <option value="k">Kobieta</option>
-                <option value="m">Mężczyzna</option>
-              </select>
-            </label>
-            <label className="block">
-              <span className="text-sm text-gray-700">Wiek (lata)</span>
-              <input inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value)} className={inputCls} placeholder="np. 30" />
-            </label>
-            <label className="block">
-              <span className="text-sm text-gray-700">Waga (kg)</span>
-              <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} className={inputCls} placeholder="np. 65" />
-            </label>
-            <label className="block">
-              <span className="text-sm text-gray-700">Wzrost (cm)</span>
-              <input inputMode="decimal" value={height} onChange={(e) => setHeight(e.target.value)} className={inputCls} placeholder="np. 170" />
-            </label>
-          </div>
-
-          <label className="block mb-8">
-            <span className="text-sm text-gray-700">Aktywność fizyczna</span>
-            <select value={activity} onChange={(e) => setActivity(parseInt(e.target.value, 10))} className={inputCls}>
-              {ACTIVITY_LEVELS.map((lvl, i) => (
-                <option key={i} value={i}>{lvl.label}</option>
-              ))}
-            </select>
-          </label>
-
-          {cpm ? (
-            <div className="rounded-xl border border-gray-200 shadow-small p-6">
-              <div className="text-center mb-6">
-                <div className="text-sm text-gray-500">Twoje zapotrzebowanie (CPM)</div>
-                <div className="text-3xl font-bold">{cpm} kcal</div>
-                <div className="text-xs text-gray-400 mt-1">tyle jesz, żeby utrzymać wagę</div>
-              </div>
-              <div className="space-y-3">
-                {DEFICIT_TIERS.map((t) => {
-                  const target = deficitTarget(cpm, t.pct, sex)
-                  const realDeficit = cpm - target.kcal
-                  return (
-                    <div key={t.key} className="flex items-center justify-between rounded-lg bg-gray-50 px-4 py-3">
-                      <div>
-                        <div className="font-semibold text-sm">{t.label}</div>
-                        <div className="text-xs text-gray-500">
-                          ~{formatKgWeek(weeklyLoss(realDeficit))}
-                          {target.floored && ' · ograniczono do minimum'}
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-xl font-bold">{target.kcal} kcal</div>
-                        <div className="text-xs text-gray-400">−{realDeficit} kcal/dzień</div>
-                      </div>
+        <article>
+          <ToolHeader
+            eyebrow="Kalkulator"
+            title="Kalkulator deficytu kalorycznego"
+            lead="Żeby chudnąć, trzeba jeść mniej, niż wynosi dzienne zapotrzebowanie. Policz swój deficyt i zobacz, ile kalorii jeść oraz jak szybko zejdzie waga przy różnym tempie."
+          />
+          <ToolLayout
+            form={
+              <BodyForm
+                sex={sex} setSex={setSex} age={age} setAge={setAge} weight={weight} setWeight={setWeight}
+                height={height} setHeight={setHeight} activity={activity} setActivity={setActivity}
+              />
+            }
+            result={
+              cpm ? (
+                <>
+                  <ResultCard>
+                    <BigStat label="Twoje zapotrzebowanie (CPM)" value={cpm} unit="kcal" note="tyle jesz, żeby utrzymać wagę" />
+                    <p className="mt-7 text-[13px] font-medium text-gray-500">Ile jeść, żeby chudnąć</p>
+                    <div className="mt-1 divide-y divide-gray-100">
+                      {DEFICIT_TIERS.map((t) => {
+                        const target = deficitTarget(cpm, t.pct, sex)
+                        const realDeficit = cpm - target.kcal
+                        return (
+                          <ResultRow
+                            key={t.key}
+                            title={t.label}
+                            sub={`~${formatKgWeek(weeklyLoss(realDeficit))}${target.floored ? ' · ograniczono do minimum' : ''}`}
+                            value={target.kcal}
+                            unit="kcal"
+                            valueSub={`−${realDeficit} kcal/dzień`}
+                          />
+                        )
+                      })}
                     </div>
-                  )
-                })}
-              </div>
-              <p className="text-sm text-gray-500 mt-5 text-center">
-                Chcesz rozłożyć te kalorie na białko, tłuszcze i węgle?{' '}
-                <Link href="/kalkulator-makro/" className="underline">Kalkulator makro</Link>.
-              </p>
-              <div className="mt-5">
-                <NewsletterSignup source="kalkulator" />
-              </div>
-            </div>
-          ) : (
-            <p className="text-sm text-gray-400 text-center">
-              Uzupełnij dane, a wynik pojawi się automatycznie.
-            </p>
-          )}
-
-          <h2 className="font-bold text-lg mt-14 mb-4">Częste pytania</h2>
-          <div className="space-y-6">
-            {FAQ.map((f) => (
-              <div key={f.q}>
-                <h3 className="font-bold mb-1">{f.q}</h3>
-                <p className="text-gray-600">{f.a}</p>
-              </div>
-            ))}
-          </div>
-
+                    <p className="mt-6 text-[15px] text-gray-500">
+                      Chcesz rozłożyć te kalorie na białko, tłuszcze i węgle?{' '}
+                      <Link href="/kalkulator-makro/" className="link-more">Kalkulator makro</Link>
+                    </p>
+                  </ResultCard>
+                  <div className="mt-4">
+                    <NewsletterSignup source="kalkulator" />
+                  </div>
+                </>
+              ) : (
+                <EmptyResult>Uzupełnij dane, a wynik pojawi się automatycznie.</EmptyResult>
+              )
+            }
+          />
+          <ToolFaq items={FAQ} />
           <CalculatorLinks current="kalkulator-deficytu-kalorycznego" />
         </article>
       </Container>

@@ -57,10 +57,7 @@ export default function InstallPrompt() {
   if (!visible) return null;
 
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 mt-6 text-sm text-gray-700">
-      <span className="text-xl shrink-0" aria-hidden>
-        📲
-      </span>
+    <div className="flex items-center gap-3 surface px-5 py-4 mt-6 text-[15px] text-gray-700">
       {showIosHint ? (
         <p className="flex-1">
           Miej listę zawsze pod ręką. Stuknij{" "}
@@ -72,7 +69,7 @@ export default function InstallPrompt() {
           <p className="flex-1">Miej listę zawsze pod ręką na ekranie głównym.</p>
           <button
             onClick={install}
-            className="rounded-full bg-amber-500 text-white px-4 py-1.5 font-semibold hover:bg-amber-600 transition shrink-0"
+            className="btn btn-dark shrink-0"
           >
             Dodaj skrót
           </button>
@@ -81,9 +78,9 @@ export default function InstallPrompt() {
       <button
         onClick={dismiss}
         aria-label="Zamknij"
-        className="text-gray-400 hover:text-gray-600 shrink-0 px-1"
+        className="w-7 h-7 shrink-0 inline-flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-200/60 transition"
       >
-        ✕
+        <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
       </button>
     </div>
   );

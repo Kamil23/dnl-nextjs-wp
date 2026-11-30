@@ -1,3 +1,3 @@
 export default function Container({ children }) {
-  return <div className="lg:container mx-auto px-5">{children}</div>
+  return <div className="shell">{children}</div>
 }

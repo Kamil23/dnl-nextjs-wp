@@ -1,15 +1,17 @@
 import Head from 'next/head'
 import { useState } from 'react'
 import { GetStaticProps } from 'next'
-import Container from '../components/container'
 import MoreStories from '../components/more-stories'
 import Pagination from '../components/pagination'
 import Layout from '../components/layout'
-import SearchHero from '../components/home/search-hero'
+import HomeHero from '../components/home/home-hero'
 import CategoryTiles from '../components/home/category-tiles'
 import AboutBox from '../components/home/about-box'
 import SeasonalSection from '../components/home/seasonal-section'
-import TikTokFeed from '../components/home/tiktok-feed'
+import SectionHeader from '../components/home/section-header'
+import ToolsBento from '../components/home/tools-bento'
+import ShoppingListPromo from '../components/home/shopping-list-promo'
+import TikTokFeed, { formatViews } from '../components/home/tiktok-feed'
 import {
   listPublishedRecipes,
   listTopRatedRecipes,
@@ -71,21 +73,13 @@ const HOME_JSONLD = {
   ],
 }
 
-function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
-  return (
-    <section className="mb-14">
-      <h2 className="text-2xl font-bold tracking-tight mb-1">{title}</h2>
-      {subtitle && <p className="text-gray-500 mb-5">{subtitle}</p>}
-      {!subtitle && <div className="mb-5" />}
-      {children}
-    </section>
-  )
-}
-
-export default function Index({ latest, collection, tiles, totalPages, tiktokVideos, tiktokHits }) {
+export default function Index({ latest, collection, tiles, totalPages, tiktokVideos, tiktokHits, shots, recipeCount }) {
   // While the visitor types a query, the tile results own the page -
   // everything else steps aside so the choice is purely visual
   const [searchActive, setSearchActive] = useState(false)
+  const hitViews = tiktokHits.reduce((sum, v) => sum + (v.videoViews ?? 0), 0)
+  // "Ostatnio na TikToku" cards link to the recipe - only published ones
+  const recentVideos = tiktokVideos.filter((v) => v.published !== false)
   return (
     <Layout menu={MENU_EDGES} preview={false}>
       <Head>
@@ -108,42 +102,84 @@ export default function Index({ latest, collection, tiles, totalPages, tiktokVid
           dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_JSONLD) }}
         />
       </Head>
-      <Container>
-        <SearchHero onActiveChange={setSearchActive} />
 
-        {!searchActive && (
-          <>
-            <CategoryTiles tiles={tiles} />
+      <HomeHero
+        shots={shots}
+        recipeCount={recipeCount}
+        onSearchActive={setSearchActive}
+      />
 
-            {collection.posts.length > 0 &&
-              (collection.themeKey ? (
-                <SeasonalSection
-                  themeKey={collection.themeKey}
-                  title={collection.title}
-                  subtitle={collection.subtitle}
-                  moreHref={`/sezon/${collection.themeKey}/`}
-                >
-                  <MoreStories posts={collection.posts} />
-                </SeasonalSection>
-              ) : (
-                <Section title={collection.title} subtitle={collection.subtitle}>
-                  <MoreStories posts={collection.posts} />
-                </Section>
-              ))}
+      {!searchActive && (
+        <>
+          <CategoryTiles tiles={tiles} />
 
-            <Section title="Najnowsze przepisy">
+          {collection.posts.length > 0 && (
+            <SeasonalSection
+              eyebrow={collection.themeKey ? 'Kalendarz smaków' : 'Hity czytelników'}
+              title={collection.title}
+              subtitle={collection.subtitle}
+              moreHref={collection.themeKey ? `/sezon/${collection.themeKey}/` : undefined}
+              posts={collection.posts}
+            />
+          )}
+
+          <section className="shell py-20 md:py-28">
+            <SectionHeader
+              title="Najnowsze przepisy"
+              moreHref="/przepisy/"
+              moreLabel="Wszystkie przepisy"
+            />
+            <div className="mt-10">
               <MoreStories posts={latest} />
-              <Pagination basePath="/" page={1} totalPages={totalPages} />
-            </Section>
+            </div>
+            <Pagination basePath="/" page={1} totalPages={totalPages} />
+          </section>
 
-            <AboutBox />
+          <ShoppingListPromo />
 
-            <TikTokFeed title="Hity z TikToka 🔥" videos={tiktokHits} showViews mode="modal" />
+          <ToolsBento />
 
-            <TikTokFeed title="Ostatnie z TikToka 🎬" videos={tiktokVideos} mode="recipe" />
-          </>
-        )}
-      </Container>
+          {(tiktokHits.length > 0 || recentVideos.length > 0) && (
+            <section className="bg-black text-white py-20 md:py-28 overflow-hidden">
+              {tiktokHits.length > 0 && (
+                <>
+                  <div className="shell">
+                    <SectionHeader
+                      dark
+                      eyebrow="Na TikToku"
+                      title="Przepisy, które obejrzały miliony"
+                      lead={
+                        hitViews >= 100_000
+                          ? `${formatViews(hitViews)} wyświetleń tych filmów. Obejrzyj tutaj, bez wychodzenia ze strony.`
+                          : 'Obejrzyj tutaj, bez wychodzenia ze strony.'
+                      }
+                      moreHref={SOCIAL_TIKTOK_URL}
+                      moreLabel="@roksanacieplicka"
+                    />
+                  </div>
+                  <div className="mt-10">
+                    <TikTokFeed label="Hity z TikToka" videos={tiktokHits} showViews mode="modal" />
+                  </div>
+                </>
+              )}
+              {recentVideos.length > 0 && (
+                <>
+                  <div className="shell mt-16 md:mt-20">
+                    <h3 className="text-[24px] md:text-[28px] font-semibold tracking-[-0.025em] text-white">
+                      Ostatnio na TikToku
+                    </h3>
+                  </div>
+                  <div className="mt-6">
+                    <TikTokFeed label="Ostatnie z TikToka" videos={recentVideos} mode="recipe" />
+                  </div>
+                </>
+              )}
+            </section>
+          )}
+
+          <AboutBox />
+        </>
+      )}
     </Layout>
   )
 }
@@ -152,8 +188,8 @@ export const getStaticProps: GetStaticProps = async () => {
   const theme = getSeasonalTheme()
   const [all, topRated, themed, tiles, tiktokVideos, tiktokHits, topRead] = await Promise.all([
     listPublishedRecipes(),
-    listTopRatedRecipes(4),
-    listThemedRecipes(theme, 4),
+    listTopRatedRecipes(8),
+    listThemedRecipes(theme, 8),
     getCategoryTiles(),
     listTikTokVideos(8),
     listTikTokHits(8),
@@ -176,7 +212,7 @@ export const getStaticProps: GetStaticProps = async () => {
     const mostRead = (topRead ?? [])
       .map(({ path }) => byUri.get(path.replace(/\?.*$/, '')))
       .filter(Boolean)
-      .slice(0, 4)
+      .slice(0, 8)
     const useGa = mostRead.length >= 3
     collection = {
       themeKey: null,
@@ -184,12 +220,26 @@ export const getStaticProps: GetStaticProps = async () => {
       subtitle: useGa
         ? 'Najczęściej czytane przepisy w ostatnim miesiącu'
         : 'Najlepiej oceniane przepisy wszech czasów',
-      posts: (useGa ? mostRead : topRated).map(toListingEdge),
+      posts: (useGa ? mostRead : topRated.slice(0, 8)).map(toListingEdge),
     }
   }
 
+  // Hero mosaic: the 9 newest recipes with a photo (3 tiles x 3 frames),
+  // so every publish shows up on the homepage within the ISR window.
+  // Recipes from the last 14 days get a "Nowość" badge.
+  const recipesOnly = all.filter((r) => !r.uri.startsWith('/artykuly/') && r.heroImage)
+  const NEW_MS = 14 * 24 * 60 * 60 * 1000
+  const shots = recipesOnly.slice(0, 9).map((r) => ({
+    title: r.title,
+    uri: r.uri,
+    image: r.heroImage,
+    isNew: !!r.publishedAt && Date.now() - r.publishedAt.getTime() < NEW_MS,
+  }))
+
   return {
     props: {
+      shots,
+      recipeCount: recipesOnly.length,
       // Articles keep their place in the /page/N/ archive but don't belong
       // in the "Najnowsze przepisy" showcase
       latest: all

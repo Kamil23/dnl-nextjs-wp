@@ -4,7 +4,8 @@ import { GetStaticPaths, GetStaticProps } from 'next'
 import Container from '../../components/container'
 import MoreStories from '../../components/more-stories'
 import Layout from '../../components/layout'
-import PostTitle from '../../components/post-title'
+import { EmptyResult, ToolFaq, ToolHeader } from '../../components/tool-ui'
+import { przepisow } from '../../lib/plural'
 import NewsletterSignup from '../../components/newsletter-signup'
 import { toListingEdge, listHighProteinRecipes, listGlp1FriendlyRecipes } from '../../lib/queries'
 import { getCollection, COLLECTION_SLUGS, type CollectionDef } from '../../lib/collections'
@@ -54,56 +55,38 @@ export default function CollectionPage({ slug, def, posts }: { slug: string; def
         )}
       </Head>
       <Container>
-        {/* Tekst czytelnej szerokości, ale siatka przepisów na pełną szerokość
-            Containera - jak na stronie głównej (wcześniej całość dusił max-w-2xl). */}
-        <div className="max-w-2xl mx-auto">
-          <PostTitle>{def.h1}</PostTitle>
-          {def.intro.map((p) => (
-            <p key={p.slice(0, 24)} className="text-gray-600 mb-4">
-              {p}
-            </p>
-          ))}
-          {def.notes?.map((n) => (
-            <p key={n.slice(0, 24)} className="text-sm text-gray-400 border-l-2 border-gray-200 pl-3 my-6">
-              {n}
-            </p>
-          ))}
-        </div>
+        <ToolHeader eyebrow="Kolekcja" title={def.h1} lead={def.intro[0]} />
+        {def.intro.slice(1).map((p) => (
+          <p key={p.slice(0, 24)} className="mt-4 max-w-2xl text-[17px] leading-relaxed text-gray-500">
+            {p}
+          </p>
+        ))}
+        {def.notes?.map((n) => (
+          <p key={n.slice(0, 24)} className="mt-6 max-w-2xl surface !rounded-2xl px-5 py-4 text-[13px] leading-relaxed text-gray-500">
+            {n}
+          </p>
+        ))}
 
         {posts.length > 0 ? (
-          <div className="mt-10">
-            <p className="text-sm text-gray-400 mb-4">Znaleziono: {posts.length}</p>
-            <MoreStories posts={posts} />
+          <div className="mt-12">
+            <p className="text-[14px] text-gray-500 mb-5 tabular-nums">
+              {posts.length} {przepisow(posts.length)} w kolekcji
+            </p>
+            <MoreStories posts={posts} eager={3} />
           </div>
         ) : (
-          <p className="max-w-2xl mx-auto text-gray-500 mt-10 mb-24">
-            Kolekcja dopiero się zbiera - nowe przepisy z odpowiednimi makrami
-            trafiają tu automatycznie. Zobacz wszystkie{' '}
-            <Link href="/kategoria/przepisy/" className="underline underline-offset-2">
-              przepisy
-            </Link>
-            .
-          </p>
+          <div className="mt-12 max-w-2xl">
+            <EmptyResult>
+              Kolekcja dopiero się zbiera - nowe przepisy z odpowiednimi makrami trafiają tu automatycznie. Zobacz wszystkie{' '}
+              <Link href="/kategoria/przepisy/" className="link-more">przepisy</Link>
+            </EmptyResult>
+          </div>
         )}
 
-        <div className="max-w-2xl mx-auto mb-24">
-          {def.faq && (
-            <>
-              <h2 className="font-bold text-lg mt-4 mb-4">Częste pytania</h2>
-              <div className="space-y-6">
-                {def.faq.map((f) => (
-                  <div key={f.q}>
-                    <h3 className="font-bold mb-1">{f.q}</h3>
-                    <p className="text-gray-600">{f.a}</p>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
+        {def.faq && <ToolFaq items={def.faq} />}
 
-          <div className="mt-12 border-t border-gray-100 pt-8">
-            <NewsletterSignup source="kolekcje" />
-          </div>
+        <div className="mt-16 max-w-3xl">
+          <NewsletterSignup source="kolekcje" />
         </div>
       </Container>
     </Layout>

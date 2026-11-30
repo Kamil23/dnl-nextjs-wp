@@ -2,7 +2,7 @@ import Head from 'next/head'
 import Link from 'next/link'
 import Container from '../components/container'
 import Layout from '../components/layout'
-import PostTitle from '../components/post-title'
+import { ToolHeader } from '../components/tool-ui'
 import { MENU_EDGES } from '../lib/menu'
 import { SITE_TITLE, SITE_URL } from '../lib/constants'
 import { CALCULATORS } from '../lib/calculators'
@@ -27,27 +27,41 @@ export default function CalculatorsHub() {
         <meta property="og:site_name" content={SITE_TITLE} />
       </Head>
       <Container>
-        <article className="max-w-2xl mx-auto mb-24">
-          <PostTitle>Kalkulatory dietetyczne</PostTitle>
-          <p className="text-gray-600 mb-8">
-            Darmowe narzędzia, które policzą za Ciebie kalorie, deficyt, makro,
-            BMI i ładunek glikemiczny. Bez logowania - wpisujesz dane, wynik
-            pojawia się od razu.
-          </p>
-
-          <ul className="grid sm:grid-cols-2 gap-4">
+        <article>
+          <ToolHeader
+            eyebrow="Narzędzia"
+            title="Kalkulatory dietetyczne"
+            lead="Darmowe narzędzia, które policzą za Ciebie kalorie, deficyt, makro, BMI i ładunek glikemiczny. Bez logowania - wpisujesz dane, wynik pojawia się od razu."
+          />
+          <ul className="mt-10 md:mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {CALCULATORS.map((c) => (
               <li key={c.slug}>
                 <Link
                   href={`/${c.slug}/`}
-                  className="block h-full rounded-xl border border-gray-200 shadow-small p-5 hover:border-gray-300 transition-colors"
+                  className="group flex h-full flex-col surface p-6 md:p-7 transition duration-500 ease-apple hover:bg-gray-100 hover:-translate-y-0.5"
                 >
-                  <div className="text-2xl mb-2">{c.emoji}</div>
-                  <div className="font-bold mb-1">{c.title}</div>
-                  <p className="text-sm text-gray-600">{c.blurb}</p>
+                  <span className="w-11 h-11 rounded-2xl bg-white shadow-bottomSmall flex items-center justify-center text-[22px] mb-5" aria-hidden>
+                    {c.emoji}
+                  </span>
+                  <span className="text-[19px] font-semibold tracking-[-0.02em] mb-1.5">{c.title}</span>
+                  <span className="text-[15px] leading-relaxed text-gray-500">{c.blurb}</span>
+                  <span className="link-more mt-auto pt-4">Otwórz</span>
                 </Link>
               </li>
             ))}
+            <li>
+              <Link
+                href="/konwerter/"
+                className="group flex h-full flex-col rounded-3xl bg-gray-900 p-6 md:p-7 text-white transition duration-500 ease-apple hover:-translate-y-0.5 hover:shadow-lift"
+              >
+                <span className="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center text-[22px] mb-5" aria-hidden>
+                  🥄
+                </span>
+                <span className="text-[19px] font-semibold tracking-[-0.02em] mb-1.5">Konwerter miar</span>
+                <span className="text-[15px] leading-relaxed text-gray-400">Szklanki, łyżki i łyżeczki na gramy dla prawie 100 składników.</span>
+                <span className="mt-auto pt-4 text-[15px] font-medium text-brand-400">Otwórz ›</span>
+              </Link>
+            </li>
           </ul>
         </article>
       </Container>

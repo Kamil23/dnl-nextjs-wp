@@ -4,7 +4,7 @@ import { GetStaticPaths, GetStaticProps } from 'next'
 import Container from '../../components/container'
 import Layout from '../../components/layout'
 import MoreStories from '../../components/more-stories'
-import { seasonalToneClasses } from '../../components/home/seasonal-section'
+import { EmptyResult, ToolHeader } from '../../components/tool-ui'
 import { MENU_EDGES } from '../../lib/menu'
 import { SITE_TITLE, SITE_URL } from '../../lib/constants'
 import { getThemeByKey, THEMES } from '../../lib/seasonal'
@@ -32,27 +32,18 @@ export default function SeasonPage({ theme, posts }) {
         <meta property="og:site_name" content={SITE_TITLE} />
       </Head>
       <Container>
-        <article className="mb-24">
-          <header
-            className={`mt-8 mb-10 rounded-3xl border bg-gradient-to-br ${seasonalToneClasses(theme.key)} p-6 md:p-10`}
-          >
-            <h1 className="text-3xl md:text-5xl font-bold tracking-tighter leading-tight mb-3">
-              {theme.title}
-            </h1>
-            <p className="text-gray-600 max-w-2xl">{theme.description}</p>
-          </header>
-
-          {posts.length > 0 ? (
-            <MoreStories posts={posts} />
-          ) : (
-            <p className="text-center text-gray-500 py-12">
-              Przepisy na ten okres już wkrótce. Zajrzyj do{' '}
-              <Link href="/przepisy/" className="underline hover:text-amber-600">
-                wszystkich przepisów
-              </Link>
-              .
-            </p>
-          )}
+        <article>
+          <ToolHeader eyebrow="Kalendarz smaków" title={theme.title} lead={theme.description} />
+          <div className="mt-10 md:mt-12">
+            {posts.length > 0 ? (
+              <MoreStories posts={posts} eager={3} />
+            ) : (
+              <EmptyResult>
+                Przepisy na ten okres już wkrótce. Zajrzyj do{' '}
+                <Link href="/przepisy/" className="link-more">wszystkich przepisów</Link>
+              </EmptyResult>
+            )}
+          </div>
         </article>
       </Container>
     </Layout>

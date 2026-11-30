@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { eq, inArray } from "drizzle-orm";
 import Container from "../components/container";
 import Layout from "../components/layout";
-import PostTitle from "../components/post-title";
+import { ChipRow, EmptyResult, Segmented, ToggleChip, ToolFaq, ToolHeader } from "../components/tool-ui";
 import NewsletterSignup from "../components/newsletter-signup";
 import RecipeTile, { type RecipeTileData } from "../components/recipe-tile";
 import { db, dbSchema } from "../lib/db";
@@ -125,11 +125,6 @@ export default function CoNaObiad({
     roll(pool);
   }
 
-  const chip = (active: boolean) =>
-    `rounded-full px-3.5 py-1.5 text-sm border transition ${
-      active ? "bg-amber-500 border-amber-500 text-white" : "bg-white border-gray-200 text-gray-700 hover:border-amber-400"
-    }`;
-
   return (
     <Layout menu={MENU_EDGES} preview={false}>
       <Head>
@@ -148,80 +143,71 @@ export default function CoNaObiad({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       </Head>
       <Container>
-        <div className="max-w-2xl mx-auto text-center">
-          <PostTitle>Co na obiad? 🍽️</PostTitle>
-          <p className="text-gray-600 mb-6">
-            Odwieczny problem rozwiązany w sekundę. Kliknij, a wylosujemy do 3 gotowych pomysłów na
-            obiad z naszych przepisów - z czasem, kaloriami i białkiem na porcję. Nie pasuje? Losuj dalej.
-          </p>
+        <ToolHeader
+          eyebrow="Losownik"
+          title="Co na obiad?"
+          lead="Odwieczny problem rozwiązany w sekundę. Kliknij, a wylosujemy do 3 gotowych pomysłów na obiad z naszych przepisów - z czasem, kaloriami i białkiem na porcję. Nie pasuje? Losuj dalej."
+        />
 
-          <button
-            onClick={() => roll()}
-            className="rounded-full bg-gray-900 text-white px-8 py-4 text-lg font-semibold hover:bg-amber-500 transition shadow-small"
-          >
-            {picks.length ? "🎲 Losuj ponownie" : "🎲 Wylosuj obiad"}
-          </button>
-
-          <div className="mt-6 flex flex-wrap justify-center gap-2">
-            <button className={chip(czas === "20")} onClick={() => apply({ czas: czas === "20" ? "" : "20" })}>
-              do 20 minut
-            </button>
-            <button className={chip(czas === "30")} onClick={() => apply({ czas: czas === "30" ? "" : "30" })}>
-              do 30 minut
-            </button>
-            <button className={chip(bialko)} onClick={() => apply({ bialko: !bialko })}>
-              wysokobiałkowy ≥{HIGH_PROTEIN_MIN}g
-            </button>
-            {availableDiets.map((d) => (
-              <button key={d.key} className={chip(dieta === d.key)} onClick={() => apply({ dieta: dieta === d.key ? "" : d.key })}>
-                {d.label}
+        <div className="mt-10 md:mt-12 surface p-5 sm:p-7 md:p-8">
+          <div className="flex flex-col lg:flex-row lg:items-end gap-6 lg:gap-10">
+            <div className="flex-1 space-y-5">
+              <Segmented
+                label="Czas przygotowania"
+                value={czas}
+                onChange={(v) => apply({ czas: v })}
+                options={[
+                  { value: "", label: "Dowolnie" },
+                  { value: "20", label: "do 20 min" },
+                  { value: "30", label: "do 30 min" },
+                ]}
+              />
+              <ChipRow label="Dodatkowo">
+                <ToggleChip active={bialko} onClick={() => apply({ bialko: !bialko })}>
+                  Wysokobiałkowy ≥{HIGH_PROTEIN_MIN} g
+                </ToggleChip>
+                {availableDiets.map((d) => (
+                  <ToggleChip key={d.key} active={dieta === d.key} onClick={() => apply({ dieta: dieta === d.key ? "" : d.key })}>
+                    {d.label}
+                  </ToggleChip>
+                ))}
+              </ChipRow>
+            </div>
+            <div className="lg:text-right">
+              <button onClick={() => roll()} disabled={!filtered.length} className="btn btn-primary btn-lg w-full lg:w-auto disabled:opacity-50">
+                {picks.length ? "Losuj ponownie" : "Wylosuj obiad"}
               </button>
-            ))}
+              <p className="mt-2 text-[13px] text-gray-500 tabular-nums">{filtered.length} obiadów pasuje do wyboru</p>
+            </div>
           </div>
-          <p className="text-xs text-gray-400 mt-3">{filtered.length} obiadów pasuje do wyboru</p>
         </div>
 
-        <div className="mt-10 mb-16">
+        <div className="mt-10">
           {picks.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              {picks.map((d) => (
-                <RecipeTile key={d.uri} recipe={d} />
+            <div key={picks.map((p) => p.uri).join("|")} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
+              {picks.map((d, i) => (
+                <div key={d.uri} className="animate-fade-up" style={{ animationDelay: `${i * 90}ms` }}>
+                  <RecipeTile recipe={d} />
+                </div>
               ))}
             </div>
           ) : (
-            <p className="text-center text-gray-500">
-              Brak obiadów pod te filtry - poluzuj wybór i losuj ponownie.
-            </p>
+            <EmptyResult>Brak obiadów pod te filtry - poluzuj wybór i losuj ponownie.</EmptyResult>
           )}
         </div>
 
-        <div className="max-w-2xl mx-auto mb-24">
-          <div className="rounded-2xl border border-gray-100 bg-white shadow-bottomSmall p-6 mb-12">
-            <NewsletterSignup source="kolekcje" />
-          </div>
-
-          <h2 className="font-bold text-lg mb-4">Częste pytania</h2>
-          <div className="space-y-6">
-            {FAQ.map((f) => (
-              <div key={f.q}>
-                <h3 className="font-bold mb-1">{f.q}</h3>
-                <p className="text-gray-600">{f.a}</p>
-              </div>
-            ))}
-          </div>
-
-          <p className="text-sm text-gray-400 mt-10">
-            Szukasz konkretów? Zajrzyj do{" "}
-            <Link href="/kategoria/przepisy/obiad/" className="underline underline-offset-2">
-              wszystkich obiadów
-            </Link>{" "}
-            albo do{" "}
-            <Link href="/kolekcje/wysokie-bialko/" className="underline underline-offset-2">
-              przepisów wysokobiałkowych
-            </Link>
-            .
-          </p>
+        <div className="mt-16 max-w-3xl">
+          <NewsletterSignup source="kolekcje" />
         </div>
+
+        <ToolFaq items={FAQ} />
+
+        <p className="mt-10 max-w-3xl text-[15px] text-gray-500">
+          Szukasz konkretów? Zajrzyj do{" "}
+          <Link href="/kategoria/przepisy/obiad/" className="link-more">wszystkich obiadów</Link>{" "}
+          albo do{" "}
+          <Link href="/kolekcje/wysokie-bialko/" className="link-more">przepisów wysokobiałkowych</Link>
+        </p>
       </Container>
     </Layout>
   );

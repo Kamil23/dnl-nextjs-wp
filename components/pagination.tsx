@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronRightIcon } from "./icons";
 
 // basePath: "/" for the homepage, "/kategoria/przepisy/sniadania/" for archives
 export default function Pagination({ basePath, page, totalPages }) {
@@ -7,23 +8,20 @@ export default function Pagination({ basePath, page, totalPages }) {
   const pageHref = (n: number) => (n <= 1 ? basePath : `${basePath}page/${n}/`);
 
   return (
-    <nav
-      className="flex justify-center items-center gap-6 mb-16 text-gray-700"
-      aria-label="Paginacja"
-    >
-      {page > 1 && (
-        <Link href={pageHref(page - 1)} className="hover:underline">
-          &larr; Poprzednia
+    <nav className="mt-16 flex items-center justify-center gap-3" aria-label="Paginacja">
+      {page > 1 ? (
+        <Link href={pageHref(page - 1)} className="btn btn-secondary">
+          <ChevronRightIcon className="w-3.5 h-3.5 rotate-180" /> Poprzednia
         </Link>
-      )}
-      <span className="text-sm text-gray-500">
+      ) : null}
+      <span className="px-3 text-[14px] text-gray-500 tabular-nums">
         Strona {page} z {totalPages}
       </span>
-      {page < totalPages && (
-        <Link href={pageHref(page + 1)} className="hover:underline">
-          Następna &rarr;
+      {page < totalPages ? (
+        <Link href={pageHref(page + 1)} className="btn btn-dark">
+          Następna <ChevronRightIcon className="w-3.5 h-3.5" />
         </Link>
-      )}
+      ) : null}
     </nav>
   );
 }

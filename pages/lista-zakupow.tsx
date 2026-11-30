@@ -7,15 +7,20 @@ import InstallPrompt from '../components/shopping-list/install-prompt'
 import ListEditor from '../components/shopping-list/list-editor'
 import { ShareAndroidIcon, ShareIosIcon } from '../components/icons'
 import { MENU_EDGES } from '../lib/menu'
-import { SITE_TITLE } from '../lib/constants'
-import { osobaPlural, type ListOp, type ShoppingItem } from '../lib/shopping-list-ops'
+import { SITE_TITLE, SITE_URL } from '../lib/constants'
+import ListSeoContent, { LIST_SEO, listJsonLd } from '../components/shopping-list/seo-content'
+import { type ListOp, type ShoppingItem } from '../lib/shopping-list-ops'
+import { ListStatus } from '../components/shopping-list/item-visuals'
 import {
   ensureSession,
   mirrorSharedList,
   mutate,
+  queueOp,
   readList,
   SHOPPING_EVENT,
+  syncNow,
 } from '../lib/shopping-list'
+import { OUTBOX_EVENT, pending } from '../lib/list-outbox'
 import {
   clearSharedListId,
   fetchSharedList,
@@ -25,7 +30,6 @@ import {
   getSharedListId,
   listDisplayName,
   rememberList,
-  sendOp,
   sendTyping,
   subscribeSharedList,
   type SavedList,
@@ -50,6 +54,10 @@ export default function ShoppingListPage() {
   const [isIos, setIsIos] = useState(false)
   // Bumped to force a fresh SSE subscription after a transient "gone"
   const [reconnectNonce, setReconnectNonce] = useState(0)
+  // Outbox status for the status line: queued ops + browser connectivity
+  const [queued, setQueued] = useState(0)
+  const [isOnline, setIsOnline] = useState(true)
+  const [slowSave, setSlowSave] = useState(false)
   const cleanedRef = useRef(false)
   const typingClearRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const typingStopRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -74,6 +82,35 @@ export default function ShoppingListPage() {
     return () => window.removeEventListener(SHOPPING_EVENT, refresh)
   }, [])
 
+  useEffect(() => {
+    const refresh = () => {
+      setQueued(pending(getSharedListId()).length)
+      setIsOnline(navigator.onLine)
+    }
+    refresh()
+    window.addEventListener(OUTBOX_EVENT, refresh)
+    window.addEventListener(SHOPPING_EVENT, refresh)
+    window.addEventListener('online', refresh)
+    window.addEventListener('offline', refresh)
+    return () => {
+      window.removeEventListener(OUTBOX_EVENT, refresh)
+      window.removeEventListener(SHOPPING_EVENT, refresh)
+      window.removeEventListener('online', refresh)
+      window.removeEventListener('offline', refresh)
+    }
+  }, [])
+
+  // Show "Zapisywanie…" only when a send is overdue (> 1.2 s), so a normal
+  // tick on good signal doesn't flash a status
+  useEffect(() => {
+    if (!queued) {
+      setSlowSave(false)
+      return
+    }
+    const t = setTimeout(() => setSlowSave(true), 1200)
+    return () => clearTimeout(t)
+  }, [queued])
+
   // Reminders-style cleanup: items checked off longer than 12h ago are a
   // finished shopping trip - clear them once per visit
   useEffect(() => {
@@ -89,7 +126,9 @@ export default function ShoppingListPage() {
   useEffect(() => {
     if (!id) return
     return subscribeSharedList(id, {
-      onList: (data) => mirrorSharedList(data),
+      onList: (data) => mirrorSharedList(data, id),
+      // Live connection (re)established = network is back: push the queue
+      onOpen: () => syncNow(),
       onMeta: (meta) => {
         setName(meta.name)
         rememberList(id, meta.name, meta.createdAt)
@@ -150,7 +189,7 @@ export default function ShoppingListPage() {
     try {
       const listId = await ensureSession()
       rememberList(listId, trimmed)
-      sendOp(listId, { op: 'rename', name: trimmed })
+      queueOp(listId, { op: 'rename', name: trimmed })
     } catch {}
   }
 
@@ -181,8 +220,26 @@ export default function ShoppingListPage() {
   return (
     <Layout menu={MENU_EDGES} preview={false}>
       <Head>
-        <title>{`${name || 'Listy zakupów'} - ${SITE_TITLE}`}</title>
-        <meta name="robots" content="noindex, follow" />
+        {/* SSR (what Google sees) has no list name yet -> the SEO title; a
+            named list swaps in its own name client-side for the tab */}
+        <title>{name ? `${name} - ${SITE_TITLE}` : LIST_SEO.title}</title>
+        <meta name="description" content={LIST_SEO.description} />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+        <link rel="canonical" href={`${SITE_URL}${LIST_SEO.path}`} />
+        <meta property="og:locale" content="pl_PL" />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={LIST_SEO.title} />
+        <meta property="og:description" content={LIST_SEO.description} />
+        <meta property="og:url" content={`${SITE_URL}${LIST_SEO.path}`} />
+        <meta property="og:site_name" content={SITE_TITLE} />
+        <meta property="og:image" content={LIST_SEO.ogImage} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(listJsonLd()) }}
+        />
         {/* The shopping list is its own "app": amber cart icons override
             the site-wide dnl set (same keys as in Meta) */}
         <link
@@ -207,34 +264,33 @@ export default function ShoppingListPage() {
         />
       </Head>
       <Container>
-        <article className="max-w-2xl mx-auto mb-24">
-          <div className="flex items-end justify-between gap-4">
+        <article className="max-w-xl mx-auto pt-10 md:pt-16">
+          <div className="flex items-start justify-between gap-4">
             <EditableTitle name={name} onRename={rename} />
+            {/* Sharing is THE feature of this list - a real button, not a hint icon */}
             <button
               onClick={shareLink}
-              aria-label="Udostępnij listę"
-              title="Udostępnij listę"
-              className={`p-2 mb-5 shrink-0 transition ${
-                copied ? 'text-green-600' : 'text-gray-400 hover:text-gray-900'
-              }`}
+              className={`btn shrink-0 mt-1 max-sm:px-4 max-sm:py-2 ${copied ? 'bg-emerald-50 text-emerald-700' : 'btn-dark'}`}
             >
               {copied ? (
-                <span className="text-sm font-semibold">✓</span>
-              ) : isIos ? (
-                <ShareIosIcon className="w-6 h-6" />
+                'Skopiowano link'
               ) : (
-                <ShareAndroidIcon className="w-6 h-6" />
+                <>
+                  {isIos ? <ShareIosIcon className="w-4 h-4" /> : <ShareAndroidIcon className="w-4 h-4" />}
+                  Udostępnij
+                </>
               )}
             </button>
           </div>
 
-          <div className="flex gap-4 text-xs text-gray-400 mb-5">
-            {online > 1 && (
-              <span className="text-green-600 font-semibold">
-                🟢 online: {online} {osobaPlural(online)}
-              </span>
-            )}
-            <span className="ml-auto">{list.length} pozycji</span>
+          <div className="mt-2 mb-6 min-h-[21px]">
+            <ListStatus
+              online={online}
+              total={list.length}
+              checked={list.filter((i) => i.checked).length}
+              queued={queued}
+              sync={!isOnline ? 'offline' : slowSave ? 'saving' : null}
+            />
           </div>
 
           <ListEditor
@@ -244,66 +300,53 @@ export default function ShoppingListPage() {
             typingActive={peerTyping}
           />
 
-          <p className="text-xs text-gray-400 text-center mt-3">
-            ⚡ To lista na żywo. Wyślij link bliskiej osobie, a będziecie dodawać
-            i odhaczać razem, bez konfliktów.
-          </p>
-
-          {list.length === 0 && (
-            <div className="text-center text-gray-500 py-8">
-              <p className="text-sm">
-                Możesz też wejść na dowolny przepis i kliknąć{' '}
-                <strong>"Dodaj składniki do listy zakupów"</strong>. Pozycje
-                trafią tu z przeliczonymi porcjami.
+          {list.length === 0 ? (
+            <div className="mt-2 surface p-6 text-center">
+              <p className="text-[15px] leading-relaxed text-gray-600">
+                Dopisz coś powyżej albo dodaj składniki z dowolnego przepisu przyciskiem{' '}
+                <span className="font-semibold text-gray-900">„Dodaj do listy zakupów”</span>, od razu
+                w ilościach na Twoje porcje.
               </p>
-              <Link
-                href="/"
-                className="inline-block mt-5 rounded-full bg-gray-900 text-white px-6 py-3 font-semibold hover:bg-amber-500 transition"
-              >
+              <Link href="/przepisy/" className="link-more mt-4">
                 Przeglądaj przepisy
               </Link>
             </div>
+          ) : (
+            <p className="mt-4 text-[13px] text-gray-500 text-center">
+              Lista działa na żywo: wyślij link, a każdy zobaczy zmiany od razu.
+            </p>
           )}
 
           {myLists.length > 0 && (
-            <section className="mt-10">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold tracking-tight">Moje listy</h2>
+            <section className="mt-16">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-[22px] font-semibold tracking-[-0.022em]">Moje listy</h2>
                 {(id || list.length === 0) && (
-                  <button
-                    onClick={newList}
-                    className="rounded-full border border-gray-300 px-4 py-1.5 text-sm text-gray-600 hover:border-amber-400 hover:text-amber-600 transition"
-                  >
-                    ＋ Nowa lista
+                  <button onClick={newList} className="text-[15px] font-medium text-brand-700 hover:text-brand-800 transition">
+                    Nowa lista
                   </button>
                 )}
               </div>
-              <ul className="space-y-2">
+              {/* iOS grouped list: one rounded surface, hairline-separated rows */}
+              <ul className="surface overflow-hidden divide-y divide-gray-200/70">
                 {myLists.map((l) => {
                   const isCurrent = l.id === id
                   return (
-                    <li
-                      key={l.id}
-                      className={`flex items-center gap-3 rounded-2xl border bg-white shadow-bottomSmall px-4 py-3 ${
-                        isCurrent ? 'border-amber-300' : 'border-gray-100'
-                      }`}
-                    >
+                    <li key={l.id} className="group flex items-center gap-3 px-5 py-3.5">
                       {isCurrent ? (
-                        <span className="flex-1 font-semibold text-gray-800 truncate">
+                        <span className="flex-1 text-[17px] text-gray-900 truncate">
                           {listDisplayName(l, myLists)}
                         </span>
                       ) : (
                         <Link
                           href={`/lista-zakupow/${l.id}/`}
-                          className="flex-1 font-semibold text-gray-800 hover:text-amber-600 transition truncate"
+                          className="flex-1 text-[17px] text-gray-900 hover:text-brand-700 transition truncate"
                         >
                           {listDisplayName(l, myLists)}
                         </Link>
                       )}
                       {isCurrent ? (
-                        <span className="text-[10px] uppercase tracking-wide font-bold text-white bg-amber-500 rounded-full px-2 py-0.5">
-                          obecna
-                        </span>
+                        <span className="text-[13px] text-gray-500">otwarta</span>
                       ) : (
                         <button
                           onClick={() => {
@@ -311,9 +354,9 @@ export default function ShoppingListPage() {
                             setMyLists(getMyLists())
                           }}
                           aria-label={`Usuń listę ${l.name || ''} z moich list`}
-                          className="text-gray-300 hover:text-red-500 transition px-1"
+                          className="text-[13px] text-gray-400 hover:text-red-500 transition sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
                         >
-                          ✕
+                          Usuń
                         </button>
                       )}
                     </li>
@@ -324,6 +367,8 @@ export default function ShoppingListPage() {
           )}
 
           <InstallPrompt />
+
+          <ListSeoContent />
         </article>
       </Container>
     </Layout>
@@ -345,7 +390,7 @@ function EditableTitle({
 
   if (editing) {
     return (
-      <div className="flex items-center gap-3 mt-12 mb-4 flex-1 min-w-[240px]">
+      <div className="flex items-center gap-3 flex-1 min-w-0">
         <input
           type="text"
           autoFocus
@@ -361,27 +406,16 @@ function EditableTitle({
               setEditing(false)
             }
           }}
-          className="flex-1 min-w-0 text-3xl md:text-4xl font-bold tracking-tighter border-b-2 border-amber-300 focus:outline-none bg-transparent"
+          className="flex-1 min-w-0 text-[30px] sm:text-[36px] md:text-[44px] font-semibold tracking-[-0.035em] leading-tight border-b-2 border-brand-500 focus:outline-none bg-transparent"
         />
-        <button
-          onClick={() => {
-            setValue(name || '')
-            setEditing(false)
-          }}
-          aria-label="Anuluj"
-          className="text-gray-400 hover:text-gray-600 text-xl"
-        >
-          ✕
-        </button>
         <button
           onClick={() => {
             onRename(value)
             setEditing(false)
           }}
-          aria-label="Zapisz nazwę"
-          className="text-green-500 hover:text-green-700 text-xl font-bold"
+          className="text-[15px] font-semibold text-brand-700 shrink-0"
         >
-          ✓
+          Gotowe
         </button>
       </div>
     )
@@ -391,7 +425,7 @@ function EditableTitle({
     <h1
       onClick={() => setEditing(true)}
       title="Kliknij, aby zmienić nazwę"
-      className="text-4xl md:text-5xl font-bold tracking-tighter leading-tight mt-12 mb-4 cursor-pointer hover:text-amber-600 transition"
+      className="min-w-0 text-[30px] sm:text-[36px] md:text-[44px] font-semibold tracking-[-0.035em] leading-tight cursor-text hover:text-gray-600 transition-colors"
     >
       {name || 'Lista zakupów'}
     </h1>

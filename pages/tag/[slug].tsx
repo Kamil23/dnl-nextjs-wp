@@ -3,7 +3,8 @@ import { GetStaticPaths, GetStaticProps } from 'next'
 import Container from '../../components/container'
 import MoreStories from '../../components/more-stories'
 import Layout from '../../components/layout'
-import PostTitle from '../../components/post-title'
+import { ToolHeader } from '../../components/tool-ui'
+import { przepisow } from '../../lib/plural'
 import { getTagBySlug, listRecipesByTagSlug, getAllTagsWithCounts, toListingEdge } from '../../lib/queries'
 import { MENU_EDGES } from '../../lib/menu'
 import { SITE_TITLE, SITE_URL } from '../../lib/constants'
@@ -30,8 +31,9 @@ export default function TagPage({ tag, posts }) {
       </Head>
       <Container>
         <article>
-          <PostTitle>#{tag.name}</PostTitle>
-          {posts.length > 0 && <MoreStories posts={posts} />}
+          <ToolHeader eyebrow="Tag" title={`#${tag.name}`} lead={`${posts.length} ${przepisow(posts.length)}`} />
+          <div className="mt-10" />
+          {posts.length > 0 && <MoreStories posts={posts} eager={3} />}
         </article>
       </Container>
     </Layout>

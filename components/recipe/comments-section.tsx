@@ -26,22 +26,20 @@ function dateLabel(d: string | null) {
 function CommentCard({ c, onReply }: { c: CommentNode; onReply: () => void }) {
   return (
     <div
-      className={`rounded-2xl border p-4 ${
-        c.isAuthor ? "border-amber-200 bg-amber-50" : "border-gray-100 bg-gray-50"
-      }`}
+      className={`rounded-3xl p-5 ${c.isAuthor ? "bg-brand-50" : "bg-gray-50"}`}
     >
       <div className="flex items-baseline gap-2 flex-wrap">
         <span className="font-semibold text-gray-900">{c.authorName}</span>
         {c.isAuthor && (
-          <span className="text-xs bg-amber-500 text-white rounded-full px-2 py-0.5">autorka</span>
+          <span className="text-[11px] font-semibold bg-brand-50 text-brand-700 rounded-full px-2 py-0.5">autorka</span>
         )}
-        <span className="text-xs text-gray-400">{dateLabel(c.createdAt)}</span>
+        <span className="text-[13px] text-gray-500">{dateLabel(c.createdAt)}</span>
       </div>
-      <p className="mt-1 text-gray-700 leading-relaxed whitespace-pre-line">{c.body}</p>
+      <p className="mt-1.5 text-[16px] text-gray-700 leading-relaxed whitespace-pre-line">{c.body}</p>
       <button
         type="button"
         onClick={onReply}
-        className="mt-2 text-xs font-medium text-gray-500 hover:text-amber-600"
+        className="mt-2 text-[13px] font-medium text-brand-700 hover:text-brand-800"
       >
         ↩ Odpowiedz
       </button>
@@ -89,7 +87,7 @@ function ReplyForm({
   return (
     <form
       onSubmit={submit}
-      className="mt-2 rounded-2xl border border-gray-200 bg-white p-4 space-y-2"
+      className="mt-3 card p-4 space-y-2 animate-scale-in"
     >
       <input
         value={name}
@@ -97,7 +95,7 @@ function ReplyForm({
         required
         maxLength={80}
         placeholder="Twoje imię"
-        className="w-full sm:max-w-xs border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+        className="w-full sm:max-w-xs field !text-[15px]"
       />
       <textarea
         value={body}
@@ -108,7 +106,7 @@ function ReplyForm({
         rows={3}
         autoFocus
         placeholder="Twoja odpowiedź"
-        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+        className="w-full field !text-[15px]"
       />
       <input
         value={website}
@@ -123,11 +121,11 @@ function ReplyForm({
         <button
           type="submit"
           disabled={busy || !name.trim() || body.trim().length < 2}
-          className="bg-gray-900 text-white rounded-xl px-4 py-2 text-sm hover:bg-amber-500 transition disabled:opacity-50"
+          className="btn btn-dark disabled:opacity-50"
         >
           {busy ? "Wysyłanie..." : "Odpowiedz"}
         </button>
-        <span className="text-xs text-gray-400">Odpowiedzi pojawiają się po akceptacji.</span>
+        <span className="text-[12px] text-gray-500">Odpowiedzi pojawiają się po akceptacji.</span>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
     </form>
@@ -215,8 +213,8 @@ export default function CommentsSection({
           />
         )}
         {sentFor === c.id && (
-          <p className="mt-2 text-sm text-green-600 bg-green-50 border border-green-100 rounded-2xl px-4 py-3">
-            Dziękujemy! Twoja odpowiedź pojawi się po akceptacji. 🧡
+          <p className="mt-2 text-[15px] text-emerald-700 bg-emerald-50 rounded-2xl px-4 py-3">
+            Dziękujemy! Twoja odpowiedź pojawi się po akceptacji.
           </p>
         )}
         {(byParent.get(c.id) ?? []).map((child) => renderThread(child, depth + 1))}
@@ -225,9 +223,9 @@ export default function CommentsSection({
   }
 
   return (
-    <section id="komentarze" className="scroll-mt-6">
-      <h2 className="text-xl font-bold tracking-tight mb-1">Komentarze</h2>
-      <p className="text-sm text-gray-500 mb-5">
+    <section id="komentarze" className="scroll-mt-24">
+      <h2 className="text-[28px] md:text-[32px] font-semibold tracking-[-0.025em] mb-1.5">Komentarze</h2>
+      <p className="text-[15px] text-gray-500 mb-6">
         {topLevel.length > 0
           ? plural(comments.length)
           : "Zrobiłaś ten przepis? Podziel się wrażeniami!"}
@@ -238,13 +236,13 @@ export default function CommentsSection({
       )}
 
       {sent ? (
-        <p className="text-sm text-green-600 bg-green-50 border border-green-100 rounded-2xl px-4 py-3">
-          Dziękujemy! Twój komentarz pojawi się po akceptacji. 🧡
+        <p className="text-[15px] text-emerald-700 bg-emerald-50 rounded-2xl px-4 py-3">
+          Dziękujemy! Twój komentarz pojawi się po akceptacji.
         </p>
       ) : (
         <form
           onSubmit={submit}
-          className="rounded-3xl border border-gray-100 bg-white shadow-bottomSmall p-5 space-y-3"
+          className="card p-5 md:p-6 space-y-3"
         >
           <input
             value={name}
@@ -252,7 +250,7 @@ export default function CommentsSection({
             required
             maxLength={80}
             placeholder="Twoje imię"
-            className="w-full sm:max-w-xs border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+            className="w-full sm:max-w-xs field !text-[15px]"
           />
           <textarea
             value={body}
@@ -262,7 +260,7 @@ export default function CommentsSection({
             maxLength={2000}
             rows={4}
             placeholder="Twój komentarz: jak wyszło, co zmieniłaś, o co chcesz dopytać?"
-            className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+            className="w-full field !text-[15px]"
           />
           <input
             value={website}
@@ -277,11 +275,11 @@ export default function CommentsSection({
             <button
               type="submit"
               disabled={busy || !name.trim() || body.trim().length < 2}
-              className="bg-gray-900 text-white rounded-xl px-5 py-2 text-sm hover:bg-amber-500 transition disabled:opacity-50"
+              className="btn btn-dark disabled:opacity-50"
             >
               {busy ? "Wysyłanie..." : "Dodaj komentarz"}
             </button>
-            <span className="text-xs text-gray-400">
+            <span className="text-[12px] text-gray-500">
               Komentarze pojawiają się po akceptacji.
             </span>
           </div>

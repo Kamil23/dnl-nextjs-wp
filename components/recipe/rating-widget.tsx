@@ -43,15 +43,15 @@ export default function RatingWidget({ recipeId, rating }) {
   const display = hover || myVote || (agg ? Math.round(Number(agg.value)) : 0);
 
   return (
-    <div className="mt-8 rounded-3xl border border-gray-100 bg-white shadow-bottomSmall p-6 text-center print:hidden">
-      <h2 className="text-xl font-bold tracking-tight mb-1">Oceń ten przepis</h2>
-      <p className="text-sm text-gray-500 mb-4">
+    <div id="ocena" className="mt-10 scroll-mt-24 surface p-8 md:p-10 text-center print:hidden">
+      <h2 className="text-[24px] md:text-[28px] font-semibold tracking-[-0.025em] mb-1.5">Jak Ci smakowało?</h2>
+      <p className="text-[15px] text-gray-500 mb-6">
         {agg
           ? `Średnia ${Number(agg.value).toFixed(1)} na podstawie ${agg.count} ocen`
           : "Bądź pierwszą osobą, która oceni!"}
       </p>
       <div
-        className="flex justify-center gap-1 text-4xl select-none"
+        className="flex justify-center gap-1.5 text-[40px] leading-none select-none"
         onMouseLeave={() => setHover(0)}
         role="radiogroup"
         aria-label="Oceń przepis w skali 1-5"
@@ -64,8 +64,8 @@ export default function RatingWidget({ recipeId, rating }) {
             role="radio"
             aria-checked={myVote === v}
             aria-label={`${v} ${v === 1 ? "gwiazdka" : "gwiazdki"}`}
-            className={`transition-transform hover:scale-125 ${
-              v <= display ? "text-amber-400" : "text-gray-200"
+            className={`transition duration-300 ease-spring hover:scale-125 ${
+              v <= display ? "text-brand-500" : "text-gray-300"
             }`}
           >
             ★
@@ -73,7 +73,7 @@ export default function RatingWidget({ recipeId, rating }) {
         ))}
       </div>
       {thanks && (
-        <p className="text-sm text-green-600 mt-3">Dziękujemy za Twoją ocenę! 🧡</p>
+        <p className="text-[15px] text-emerald-600 mt-4 animate-fade-in">Dziękujemy za Twoją ocenę!</p>
       )}
     </div>
   );

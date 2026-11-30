@@ -6,7 +6,7 @@ import { and, desc, eq, like } from "drizzle-orm";
 import Container from "../components/container";
 import Layout from "../components/layout";
 import MoreStories from "../components/more-stories";
-import PostTitle from "../components/post-title";
+import { EmptyResult, ToolHeader } from "../components/tool-ui";
 import { MENU_EDGES } from "../lib/menu";
 import { SITE_TITLE } from "../lib/constants";
 import { db, dbSchema } from "../lib/db";
@@ -48,9 +48,9 @@ function LoginForm({ blad }: { blad: boolean }) {
 
   if (state === "done") {
     return (
-      <div className="rounded-2xl bg-amber-50 border border-amber-100 p-6">
-        <p className="font-semibold">Sprawdź skrzynkę 📬</p>
-        <p className="text-sm text-gray-600 mt-1">
+      <div className="surface p-6 sm:p-7 animate-scale-in">
+        <p className="text-[19px] font-semibold tracking-[-0.02em]">Sprawdź skrzynkę</p>
+        <p className="text-[15px] text-gray-500 mt-1.5 leading-relaxed">
           Wysłaliśmy Ci link do logowania. Kliknij go, a Twoje zapisane przepisy będą tu na
           Ciebie czekać. Link działa 15 minut.
         </p>
@@ -61,13 +61,13 @@ function LoginForm({ blad }: { blad: boolean }) {
   return (
     <>
       {blad && (
-        <div className="rounded-2xl bg-red-50 border border-red-100 p-4 mb-4 text-sm text-red-700">
+        <div className="rounded-2xl bg-red-50 px-5 py-4 mb-4 text-[15px] text-red-700">
           Link wygasł albo był już użyty. Wyślij nowy.
         </div>
       )}
-      <div className="rounded-2xl bg-amber-50 border border-amber-100 p-6">
-        <p className="font-bold tracking-tight text-lg">🧡 Zaloguj się bez hasła</p>
-        <p className="text-sm text-gray-600 mt-1 mb-3">
+      <div className="surface p-6 sm:p-7">
+        <p className="text-[19px] font-semibold tracking-[-0.02em]">Zaloguj się bez hasła</p>
+        <p className="text-[15px] text-gray-500 mt-1.5 mb-5 leading-relaxed">
           Podaj email, a wyślemy Ci link do logowania. Jeden klik i gotowe.
         </p>
         <form onSubmit={submit} className="flex flex-col sm:flex-row gap-2">
@@ -77,12 +77,13 @@ function LoginForm({ blad }: { blad: boolean }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="twoj@email.pl"
-            className="flex-1 rounded-full border border-amber-200 bg-white px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
+            aria-label="Adres e-mail"
+            className="flex-1 min-w-0 rounded-full bg-white px-5 py-3 text-[17px] ring-1 ring-inset ring-black/[0.08] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
           />
           <button
             type="submit"
             disabled={state === "sending"}
-            className="rounded-full bg-gray-900 text-white px-5 py-2.5 text-sm font-medium hover:bg-gray-700 disabled:opacity-50 whitespace-nowrap"
+            className="btn btn-dark btn-lg disabled:opacity-50"
           >
             {state === "sending" ? "Wysyłam…" : "Wyślij link"}
           </button>
@@ -111,57 +112,45 @@ export default function MyRecipes({ loggedIn, posts, teaser, email, blad }: Prop
       </Head>
       <Container>
         {!loggedIn ? (
-          <article className="mb-24">
-            <div className="max-w-xl mx-auto">
-              <PostTitle>Zapisane przepisy</PostTitle>
-              <p className="text-gray-600 mb-8">
-                Zbieraj ulubione jednym kliknięciem serca{" "}
-                <span className="text-amber-500">♥</span> i miej je zawsze pod ręką: na
-                zakupach, w kuchni i przy planowaniu tygodnia. Bez hasła, bez zakładania konta.
-              </p>
+          <article>
+            <ToolHeader
+              eyebrow="Twoja półka"
+              title="Zapisane przepisy"
+              lead="Zbieraj ulubione jednym kliknięciem serca i miej je zawsze pod ręką: na zakupach, w kuchni i przy planowaniu tygodnia. Bez hasła, bez zakładania konta."
+            />
+            <div className="mt-10 max-w-xl">
               <LoginForm blad={blad} />
             </div>
             {teaser.length > 0 && (
-              <div className="mt-14">
-                <p className="text-center text-sm font-medium uppercase tracking-wide text-gray-500 mb-1">
-                  Coś na dobry początek Twojej półki
-                </p>
-                <p className="text-center text-sm text-gray-500 mb-6">
-                  Otwórz dowolny i kliknij <span className="text-amber-500">♥ Zapisz przepis</span> — wyląduje tutaj.
+              <section className="mt-20 md:mt-24">
+                <h2 className="text-[24px] md:text-[28px] font-semibold tracking-[-0.025em]">Coś na dobry początek Twojej półki</h2>
+                <p className="mt-2 mb-8 text-[15px] text-gray-500">
+                  Otwórz dowolny przepis i kliknij „Zapisz przepis”: wyląduje tutaj.
                 </p>
                 <MoreStories posts={teaser} />
-              </div>
+              </section>
             )}
           </article>
         ) : (
           <>
-            <PostTitle>Zapisane przepisy</PostTitle>
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-10">
-              <p className="text-sm text-gray-500">
-                Zalogowano jako <span className="font-medium text-gray-700">{email}</span>
+            <ToolHeader eyebrow="Twoja półka" title="Zapisane przepisy" />
+            <div className="mt-6 mb-10 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <p className="text-[15px] text-gray-500">
+                Zalogowano jako <span className="font-medium text-gray-900">{email}</span>
               </p>
-              <button
-                type="button"
-                onClick={logout}
-                className="rounded-full border border-gray-200 px-4 py-1.5 text-sm text-gray-600 hover:border-gray-400 transition"
-              >
+              <button type="button" onClick={logout} className="btn btn-secondary !py-2">
                 Wyloguj
               </button>
             </div>
             {posts.length > 0 ? (
               <MoreStories posts={posts} />
             ) : (
-              <div className="max-w-xl mx-auto rounded-2xl border border-gray-200 shadow-small p-8 text-center mb-24">
-                <p className="text-lg font-semibold mb-2">Nie masz jeszcze zapisanych przepisów</p>
-                <p className="text-sm text-gray-600 mb-5">
-                  Kliknij serce przy dowolnym przepisie, a znajdziesz go tutaj.
-                </p>
-                <Link
-                  href="/kategoria/przepisy/"
-                  className="inline-block rounded-full bg-gray-900 text-white px-5 py-2.5 text-sm font-medium hover:bg-gray-700"
-                >
-                  Przeglądaj przepisy
-                </Link>
+              <div className="max-w-xl">
+                <EmptyResult>
+                  <span className="block text-[17px] font-semibold text-gray-900 mb-1">Nie masz jeszcze zapisanych przepisów</span>
+                  Kliknij serce przy dowolnym przepisie, a znajdziesz go tutaj.{" "}
+                  <Link href="/kategoria/przepisy/" className="link-more">Przeglądaj przepisy</Link>
+                </EmptyResult>
               </div>
             )}
           </>
@@ -184,7 +173,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({ req, query
       .from(recipes)
       .where(and(eq(recipes.status, "published"), like(recipes.uri, "/przepisy/%")))
       .orderBy(desc(recipes.publishedAt))
-      .limit(4);
+      .limit(6);
     return rows.map((r) => toListingEdge(r));
   }
 

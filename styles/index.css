@@ -1,18 +1,137 @@
 @tailwind base;
 
-/* Write your own custom base styles here */
+/* ── Base: typografia i kolory w duchu apple.com ───────────────────────── */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+  body {
+    @apply bg-white text-gray-900 antialiased;
+    font-size: 17px;
+    line-height: 1.53;
+    letter-spacing: -0.011em;
+    font-optical-sizing: auto;
+    font-feature-settings: "cv11", "ss03";
+  }
+  h1, h2, h3, h4 {
+    @apply text-gray-900;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  ::selection {
+    @apply bg-brand-200 text-gray-900;
+  }
+  :focus-visible {
+    outline: 2px solid theme('colors.brand.500');
+    outline-offset: 3px;
+  }
+  input, textarea, select { letter-spacing: -0.011em; }
+}
 
-/* Start purging... */
 @tailwind components;
-/* Stop purging. */
 
-/* Write you own custom component styles here */
+/* ── Komponenty: przyciski, sekcje, szkło ─────────────────────────────── */
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-site px-5 sm:px-6 lg:px-8;
+  }
 
-/* Start purging... */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-medium leading-none whitespace-nowrap
+      transition duration-300 ease-apple select-none active:scale-[0.97];
+  }
+  .btn-lg { @apply px-7 py-3.5 text-[17px]; }
+  .btn-primary { @apply bg-brand-600 text-white hover:bg-brand-700 hover:shadow-glow; }
+  .btn-dark { @apply bg-gray-900 text-white hover:bg-black; }
+  .btn-secondary { @apply bg-gray-900/[0.06] text-gray-900 hover:bg-gray-900/10; }
+  .btn-outline { @apply ring-1 ring-inset ring-gray-300 text-gray-900 hover:ring-gray-900; }
+  .btn-light { @apply bg-white text-gray-900 hover:bg-gray-100; }
+
+  /* Link z szewronem jak „Dowiedz się więcej ›” na apple.com */
+  .link-more {
+    @apply inline-flex items-center gap-1 text-[15px] font-medium text-brand-700 transition-colors hover:text-brand-800;
+  }
+  .link-more::after {
+    content: "›";
+    @apply text-[1.2em] leading-none transition-transform duration-300 ease-apple;
+  }
+  .link-more:hover::after { transform: translateX(3px); }
+
+  .eyebrow {
+    @apply text-[13px] font-semibold uppercase tracking-[0.08em] text-brand-600;
+  }
+  .section-title {
+    @apply text-[28px] leading-[1.1] sm:text-display-xs md:text-display-sm font-semibold tracking-headline text-gray-900;
+  }
+  .section-lead {
+    @apply mt-3 max-w-2xl text-[17px] md:text-[19px] leading-relaxed text-gray-500;
+  }
+
+  .card {
+    @apply rounded-3xl bg-white ring-1 ring-black/[0.04] shadow-card;
+  }
+  .surface {
+    @apply rounded-3xl bg-gray-50;
+  }
+
+  .glass {
+    @apply bg-white/75 backdrop-blur-xl backdrop-saturate-[1.8];
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium transition;
+  }
+  .chip-glass {
+    @apply rounded-full bg-white/85 px-2.5 py-1 text-[12px] font-semibold text-gray-900 backdrop-blur-md;
+  }
+
+  .field {
+    @apply w-full rounded-2xl bg-gray-50 px-4 py-3 text-[17px] text-gray-900 placeholder:text-gray-400 ring-1 ring-inset ring-transparent
+      transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500;
+  }
+}
+
 @tailwind utilities;
-/* Stop purging. */
 
-/* Your own custom utilities */
+@layer utilities {
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .mask-fade-x {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+  .text-gradient {
+    background-image: linear-gradient(100deg, #ff9a3c 0%, #ec6a1e 30%, #e2365b 65%, #b4389b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .pause-on-hover:hover { animation-play-state: paused; }
+}
+
+/* ── Reveal przy scrollu ──────────────────────────────────────────────────
+   Ukrywamy tylko gdy działa JS (klasa .js na <html> z _document), więc bez
+   JS i dla botów treść jest od razu widoczna. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 1s cubic-bezier(0.28, 0.11, 0.32, 1), transform 1s cubic-bezier(0.28, 0.11, 0.32, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+  .animate-marquee, .animate-marquee-reverse { animation: none !important; }
+}
 
 .has-text-align-left {
   @apply text-left;
@@ -77,12 +196,12 @@
 
 .wp-block-button a,
 .wp-block-file a.wp-block-file__button {
-  @apply bg-blue-500 text-white no-underline py-2 px-4;
+  @apply bg-brand-600 text-white no-underline py-2.5 px-5 rounded-full;
 }
 
 .wp-block-button a:hover,
 .wp-block-file a.wp-block-file__button:hover {
-  @apply bg-blue-400 cursor-pointer;
+  @apply bg-brand-700 cursor-pointer;
 }
 
 .wp-block-file a:first-of-type {

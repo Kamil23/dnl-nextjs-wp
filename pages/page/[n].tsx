@@ -1,6 +1,7 @@
 import Head from 'next/head'
 import { GetStaticPaths, GetStaticProps } from 'next'
 import Container from '../../components/container'
+import { ToolHeader } from '../../components/tool-ui'
 import MoreStories from '../../components/more-stories'
 import Pagination from '../../components/pagination'
 import Layout from '../../components/layout'
@@ -32,7 +33,9 @@ export default function HomePage({ posts, page, totalPages }) {
         <meta property="og:site_name" content={SITE_TITLE} />
       </Head>
       <Container>
-        {posts.length > 0 && <MoreStories posts={posts} />}
+        {/* The archive had no H1 at all - give each page a real heading */}
+        <ToolHeader eyebrow={`Strona ${page} z ${totalPages}`} title={`Najnowsze przepisy, strona ${page}`} />
+        <div className="mt-10">{posts.length > 0 && <MoreStories posts={posts} eager={3} />}</div>
         <Pagination basePath="/" page={page} totalPages={totalPages} />
       </Container>
     </Layout>

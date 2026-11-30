@@ -50,10 +50,10 @@ export default function SocialShareButtons({
           rel="noreferrer"
           aria-label={label}
           title={label}
-          style={{ backgroundColor: color }}
-          className="h-12 w-12 rounded-full flex items-center justify-center text-white hover:opacity-80 transition"
+          style={{ "--brand-c": color } as React.CSSProperties}
+          className="h-12 w-12 rounded-full flex items-center justify-center bg-white text-gray-800 ring-1 ring-black/[0.06] transition duration-300 ease-apple hover:text-white hover:ring-transparent hover:bg-[var(--brand-c)] hover:-translate-y-0.5"
         >
-          <Icon className="w-6 h-6" />
+          <Icon className="w-5 h-5" />
         </a>
       ))}
     </>

@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { SOCIAL_TIKTOK_URL } from "../../lib/constants";
 import { mediaSrc } from "../../lib/seo";
-import { TikTokIcon } from "../icons";
+import { CloseIcon, PlayIcon, TikTokIcon } from "../icons";
+import Carousel from "./carousel";
 
 export type TikTokFeedItem = {
   id: number;
@@ -12,6 +12,8 @@ export type TikTokFeedItem = {
   heroImage: string | null;
   videoUrl: string;
   videoViews?: number | null;
+  // false = recipe still a draft: show the video, never link the recipe page
+  published?: boolean;
 };
 
 // Polish short numbers: 2 800 000 -> "2,8 mln", 279 300 -> "279 tys."
@@ -24,14 +26,6 @@ export function formatViews(n: number): string {
   return n.toLocaleString("pl-PL");
 }
 
-function PlayGlyph({ className }: { className: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
-      <path d="M8 5.14v13.72c0 .77.83 1.25 1.5.86l10.6-6.86c.62-.4.62-1.32 0-1.72L9.5 4.28c-.67-.39-1.5.09-1.5.86z" />
-    </svg>
-  );
-}
-
 function CardInner({ v, showViews }: { v: TikTokFeedItem; showViews: boolean }) {
   return (
     <>
@@ -40,26 +34,26 @@ function CardInner({ v, showViews }: { v: TikTokFeedItem; showViews: boolean }) 
           src={mediaSrc(v.heroImage)}
           alt={v.title}
           fill
-          sizes="176px"
-          className="object-cover group-hover:scale-105 transition-transform duration-300"
+          sizes="240px"
+          className="object-cover transition-transform duration-[1200ms] ease-apple group-hover:scale-[1.06]"
         />
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-black/20" />
       {showViews && v.videoViews != null && (
-        <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-black/60 text-white text-[11px] font-semibold px-2 py-0.5">
-          <PlayGlyph className="w-2.5 h-2.5" />
+        <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/40 backdrop-blur-md text-white text-[12px] font-semibold px-2.5 py-1">
+          <PlayIcon className="w-2.5 h-2.5" />
           {formatViews(v.videoViews)}
         </span>
       )}
-      <span className="absolute inset-0 flex items-center justify-center">
-        <span className="w-12 h-12 rounded-full bg-white/85 group-hover:bg-amber-500 group-hover:text-white text-gray-900 flex items-center justify-center transition shadow-medium">
-          <PlayGlyph className="w-5 h-5 ml-0.5" />
-        </span>
-      </span>
-      <span className="absolute top-2 right-2 text-white/90">
+      <span className="absolute top-3 right-3 text-white/90">
         <TikTokIcon className="w-4 h-4" />
       </span>
-      <span className="absolute bottom-0 inset-x-0 p-3 text-white text-xs font-semibold leading-snug line-clamp-2">
+      <span className="absolute inset-0 flex items-center justify-center">
+        <span className="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md ring-1 ring-white/30 text-white flex items-center justify-center transition duration-500 ease-apple group-hover:scale-110 group-hover:bg-white group-hover:text-gray-900">
+          <PlayIcon className="w-5 h-5 ml-0.5" />
+        </span>
+      </span>
+      <span className="absolute bottom-0 inset-x-0 p-4 text-left text-white text-[14px] font-semibold leading-snug line-clamp-2">
         {v.title}
       </span>
     </>
@@ -86,31 +80,29 @@ function VideoModal({ video, onClose }: { video: TikTokFeedItem; onClose: () => 
   if (!videoId) return null;
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+      className="fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={`Wideo: ${video.title}`}
     >
-      <div className="relative" onClick={(e) => e.stopPropagation()}>
+      <div className="relative animate-scale-in" onClick={(e) => e.stopPropagation()}>
         <iframe
           src={`https://www.tiktok.com/player/v1/${videoId}?autoplay=1&rel=0&description=0`}
-          className="w-[325px] h-[578px] max-h-[80vh] rounded-2xl border-0 bg-black"
+          className="w-[325px] h-[578px] max-h-[78vh] rounded-[28px] border-0 bg-black"
           allow="autoplay; encrypted-media; fullscreen"
           title={`TikTok: ${video.title}`}
         />
-        <div className="mt-3 flex items-center justify-between gap-3">
-          <Link
-            href={video.uri}
-            className="rounded-full bg-amber-500 text-white px-5 py-2 text-sm font-semibold hover:bg-amber-600 transition"
-          >
-            Zobacz przepis →
-          </Link>
-          <button
-            onClick={onClose}
-            className="rounded-full bg-white/15 text-white px-4 py-2 text-sm hover:bg-white/25 transition"
-          >
-            ✕ Zamknij
+        <div className="mt-4 flex items-center justify-between gap-3">
+          {video.published !== false ? (
+            <Link href={video.uri} className="btn btn-primary">
+              Zobacz przepis
+            </Link>
+          ) : (
+            <span className="text-[14px] text-white/70">Przepis już wkrótce</span>
+          )}
+          <button onClick={onClose} className="btn bg-white/10 text-white hover:bg-white/20">
+            <CloseIcon className="w-4 h-4" /> Zamknij
           </button>
         </div>
       </div>
@@ -123,60 +115,42 @@ function VideoModal({ video, onClose }: { video: TikTokFeedItem; onClose: () => 
 // - "recipe": the card goes to the recipe page, straight to its video
 //   section (latest videos = recipes we published)
 // - "modal": the card opens an in-page player with a recipe CTA (hits)
+// Rendered on a dark band (see pages/index.tsx), Apple "TV+"-style.
 export default function TikTokFeed({
-  title,
+  label,
   videos,
   showViews = false,
   mode = "recipe",
 }: {
-  title: string;
+  label: string;
   videos: TikTokFeedItem[];
   showViews?: boolean;
   mode?: "recipe" | "modal";
 }) {
   const [playing, setPlaying] = useState<TikTokFeedItem | null>(null);
-  if (videos.length === 0) return null;
+  // "recipe" cards link to the recipe page - drafts would be 404 links
+  const items = mode === "recipe" ? videos.filter((v) => v.published !== false) : videos;
+  if (items.length === 0) return null;
 
   const cardCls =
-    "group relative shrink-0 w-40 sm:w-44 aspect-[9/16] rounded-2xl overflow-hidden snap-start bg-gray-100";
+    "group relative snap-start shrink-0 w-[44vw] max-w-[240px] sm:w-[220px] md:w-[240px] aspect-[9/16] rounded-[24px] overflow-hidden bg-white/5";
 
   return (
-    <section className="mb-14">
-      <div className="flex items-baseline justify-between mb-5">
-        <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
-        <a
-          href={SOCIAL_TIKTOK_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="text-sm font-semibold text-gray-500 hover:text-amber-600 transition whitespace-nowrap"
-        >
-          @roksanacieplicka →
-        </a>
-      </div>
-      <div className="flex gap-4 overflow-x-auto pb-3 -mx-4 px-4 snap-x">
-        {videos.map((v) =>
+    <>
+      <Carousel label={label} dark>
+        {items.map((v) =>
           mode === "recipe" ? (
-            <Link
-              key={v.id}
-              href={`${v.uri}#wideo`}
-              aria-label={`Przepis „${v.title}" z wideo`}
-              className={cardCls}
-            >
+            <Link key={v.id} href={`${v.uri}#wideo`} aria-label={`Przepis „${v.title}” z wideo`} className={cardCls}>
               <CardInner v={v} showViews={showViews} />
             </Link>
           ) : (
-            <button
-              key={v.id}
-              onClick={() => setPlaying(v)}
-              aria-label={`Odtwórz „${v.title}"`}
-              className={cardCls}
-            >
+            <button key={v.id} onClick={() => setPlaying(v)} aria-label={`Odtwórz „${v.title}”`} className={cardCls}>
               <CardInner v={v} showViews={showViews} />
             </button>
           )
         )}
-      </div>
+      </Carousel>
       {playing && <VideoModal video={playing} onClose={() => setPlaying(null)} />}
-    </section>
+    </>
   );
 }

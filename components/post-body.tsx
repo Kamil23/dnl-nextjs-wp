@@ -17,7 +17,7 @@ export function rewriteLegacyLinks(html: string): string {
 
 export default function PostBody({ content }) {
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-prose mx-auto">
       <div
         className={styles.content}
         dangerouslySetInnerHTML={{ __html: rewriteLegacyLinks(content) }}

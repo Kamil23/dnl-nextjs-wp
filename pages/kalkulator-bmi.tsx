@@ -4,7 +4,7 @@ import Container from '../components/container'
 import Layout from '../components/layout'
 import NewsletterSignup from '../components/newsletter-signup'
 import CalculatorLinks from '../components/calculator-links'
-import PostTitle from '../components/post-title'
+import { BigStat, EmptyResult, NumberField, ResultCard, TABLE, ToolFaq, ToolHeader, ToolLayout, ToolSection } from '../components/tool-ui'
 import { MENU_EDGES } from '../lib/menu'
 import { SITE_TITLE, SITE_URL } from '../lib/constants'
 import { bmi, bmiBand, healthyWeightRange, BMI_BANDS } from '../lib/nutrition'
@@ -40,8 +40,47 @@ const faqSchema = {
 const BAND_COLORS: Record<string, string> = {
   niedowaga: 'text-sky-600',
   norma: 'text-emerald-600',
-  nadwaga: 'text-amber-600',
+  nadwaga: 'text-brand-700',
   otylosc: 'text-red-600',
+}
+
+// Horizontal BMI scale (15-40) with the four bands and a marker at the result
+const SCALE_MIN = 15
+const SCALE_MAX = 40
+const SCALE_BANDS = [
+  { to: 18.5, cls: 'bg-sky-400' },
+  { to: 25, cls: 'bg-emerald-500' },
+  { to: 30, cls: 'bg-brand-400' },
+  { to: SCALE_MAX, cls: 'bg-red-500' },
+]
+function BmiScale({ value }: { value: number }) {
+  const pct = (v: number) => ((Math.min(Math.max(v, SCALE_MIN), SCALE_MAX) - SCALE_MIN) / (SCALE_MAX - SCALE_MIN)) * 100
+  let from = SCALE_MIN
+  return (
+    <div className="mt-7" aria-hidden>
+      <div className="relative">
+        <div className="flex h-2 gap-[3px]">
+          {SCALE_BANDS.map((b) => {
+            const w = pct(b.to) - pct(from)
+            from = b.to
+            return <span key={b.to} className={`${b.cls} h-full rounded-full`} style={{ width: `${w}%` }} />
+          })}
+        </div>
+        <span
+          className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-white ring-[3px] ring-gray-900 shadow transition-[left] duration-500 ease-apple"
+          style={{ left: `${pct(value)}%` }}
+        />
+      </div>
+      {/* threshold labels sit exactly under the band boundaries */}
+      <div className="relative mt-2 h-4 text-[12px] text-gray-500 tabular-nums">
+        {[18.5, 25, 30].map((t) => (
+          <span key={t} className="absolute -translate-x-1/2" style={{ left: `${pct(t)}%` }}>
+            {String(t).replace('.', ',')}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 export default function BmiCalculator() {
@@ -55,9 +94,6 @@ export default function BmiCalculator() {
   const value = valid ? bmi(w, h) : null
   const band = value != null ? bmiBand(value) : null
   const range = valid ? healthyWeightRange(h) : null
-
-  const inputCls =
-    'border border-gray-300 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-gray-400'
 
   return (
     <Layout menu={MENU_EDGES} preview={false}>
@@ -76,76 +112,64 @@ export default function BmiCalculator() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       </Head>
       <Container>
-        <article className="max-w-xl mx-auto mb-24">
-          <PostTitle>Kalkulator BMI</PostTitle>
-          <p className="text-gray-600 mb-8">
-            BMI (wskaźnik masy ciała) to szybki sposób sprawdzenia, czy Twoja waga
-            mieści się w normie dla Twojego wzrostu. Podaj dwie wartości, a wynik
-            policzy się od razu.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-            <label className="block">
-              <span className="text-sm text-gray-700">Waga (kg)</span>
-              <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} className={inputCls} placeholder="np. 65" />
-            </label>
-            <label className="block">
-              <span className="text-sm text-gray-700">Wzrost (cm)</span>
-              <input inputMode="decimal" value={height} onChange={(e) => setHeight(e.target.value)} className={inputCls} placeholder="np. 170" />
-            </label>
-          </div>
-
-          {value != null && band && range ? (
-            <div className="rounded-xl border border-gray-200 shadow-small p-6 text-center">
-              <div className="text-sm text-gray-500">Twoje BMI</div>
-              <div className="text-4xl font-bold">{value.toFixed(1)}</div>
-              <div className={`mt-1 font-semibold ${BAND_COLORS[band.key]}`}>{band.label}</div>
-              <p className="text-sm text-gray-600 mt-4">
-                Waga prawidłowa dla wzrostu {Math.round(h)} cm to ok.{' '}
-                <strong>{range[0]}–{range[1]} kg</strong> (BMI 18,5–24,9).
-              </p>
-              <div className="mt-6 text-left">
-                <NewsletterSignup source="kalkulator" />
+        <article>
+          <ToolHeader
+            eyebrow="Kalkulator"
+            title="Kalkulator BMI"
+            lead="BMI (wskaźnik masy ciała) to szybki sposób sprawdzenia, czy Twoja waga mieści się w normie dla Twojego wzrostu. Podaj dwie wartości, a wynik policzy się od razu."
+          />
+          <ToolLayout
+            form={
+              <div className="grid grid-cols-2 gap-3">
+                <NumberField label="Waga" value={weight} onChange={setWeight} unit="kg" placeholder="65" />
+                <NumberField label="Wzrost" value={height} onChange={setHeight} unit="cm" placeholder="170" />
               </div>
-            </div>
-          ) : (
-            <p className="text-sm text-gray-400 text-center">
-              Uzupełnij wagę i wzrost, a wynik pojawi się automatycznie.
-            </p>
-          )}
+            }
+            result={
+              value != null && band && range ? (
+                <>
+                  <ResultCard>
+                    <BigStat label="Twoje BMI" value={value.toFixed(1).replace('.', ',')} tone={BAND_COLORS[band.key]} note={<span className={`font-semibold ${BAND_COLORS[band.key]}`}>{band.label}</span>} />
+                    <BmiScale value={value} />
+                    <p className="mt-6 text-[15px] leading-relaxed text-gray-600">
+                      Waga prawidłowa dla wzrostu {Math.round(h)} cm to ok.{' '}
+                      <strong className="font-semibold text-gray-900">{range[0]}–{range[1]} kg</strong> (BMI 18,5–24,9).
+                    </p>
+                  </ResultCard>
+                  <div className="mt-4">
+                    <NewsletterSignup source="kalkulator" />
+                  </div>
+                </>
+              ) : (
+                <EmptyResult>Uzupełnij wagę i wzrost, a wynik pojawi się automatycznie.</EmptyResult>
+              )
+            }
+          />
 
-          <h2 className="font-bold text-lg mt-14 mb-4">Zakresy BMI</h2>
-          <div className="rounded-xl border border-gray-200 shadow-small overflow-hidden">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-left text-gray-500">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Kategoria</th>
-                  <th className="px-4 py-3 font-medium text-right">BMI</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {BMI_BANDS.map((b) => (
-                  <tr key={b.key}>
-                    <td className={`px-4 py-3 font-medium ${BAND_COLORS[b.key]}`}>{b.label}</td>
-                    <td className="px-4 py-3 text-right text-gray-600">
-                      {b.min === 0 ? `< ${b.max}` : b.max === Infinity ? `≥ ${b.min}` : `${b.min} – ${b.max - 0.1}`}
-                    </td>
+          <ToolSection title="Zakresy BMI">
+            <div className={TABLE.wrap}>
+              <table className={TABLE.table}>
+                <thead className={TABLE.head}>
+                  <tr>
+                    <th className={TABLE.th}>Kategoria</th>
+                    <th className={`${TABLE.th} text-right`}>BMI</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className={TABLE.body}>
+                  {BMI_BANDS.map((b) => (
+                    <tr key={b.key}>
+                      <td className={`${TABLE.td} font-medium ${BAND_COLORS[b.key]}`}>{b.label}</td>
+                      <td className={`${TABLE.td} text-right text-gray-600 tabular-nums`}>
+                        {(b.min === 0 ? `< ${b.max}` : b.max === Infinity ? `≥ ${b.min}` : `${b.min} – ${(b.max - 0.1).toFixed(1)}`).replace(/\./g, ',')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </ToolSection>
 
-          <h2 className="font-bold text-lg mt-12 mb-4">Częste pytania</h2>
-          <div className="space-y-6">
-            {FAQ.map((f) => (
-              <div key={f.q}>
-                <h3 className="font-bold mb-1">{f.q}</h3>
-                <p className="text-gray-600">{f.a}</p>
-              </div>
-            ))}
-          </div>
-
+          <ToolFaq items={FAQ} />
           <CalculatorLinks current="kalkulator-bmi" />
         </article>
       </Container>

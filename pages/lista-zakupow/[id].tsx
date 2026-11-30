@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
 import Container from '../../components/container'
+import { StatusMessage } from '../../components/tool-ui'
 import Layout from '../../components/layout'
 import { MENU_EDGES } from '../../lib/menu'
 import { SITE_TITLE } from '../../lib/constants'
@@ -53,19 +54,17 @@ export default function JoinSharedListPage() {
         <meta name="robots" content="noindex, nofollow" />
       </Head>
       <Container>
-        <article className="max-w-2xl mx-auto mb-24">
+        <article className="max-w-xl mx-auto pt-10 md:pt-16">
           {gone ? (
-            <div className="text-center text-gray-500 py-16">
-              <p className="mb-4">Ta lista wygasła albo została usunięta.</p>
-              <Link
-                href="/lista-zakupow/"
-                className="inline-block mt-2 rounded-full bg-gray-900 text-white px-6 py-3 font-semibold hover:bg-amber-500 transition"
-              >
-                Wróć do swojej listy
-              </Link>
-            </div>
+            <StatusMessage
+              tone="warning"
+              title="Ta lista już nie istnieje"
+              actions={<Link href="/lista-zakupow/" className="btn btn-dark btn-lg">Wróć do swojej listy</Link>}
+            >
+              Lista wygasła albo została usunięta. Twoje własne listy znajdziesz w zakładce „Moje listy”.
+            </StatusMessage>
           ) : (
-            <p className="text-center text-gray-400 py-16">Otwieranie listy…</p>
+            <p className="text-center text-[15px] text-gray-500 py-24 animate-pulse">Otwieranie listy…</p>
           )}
         </article>
       </Container>

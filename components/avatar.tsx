@@ -11,12 +11,13 @@ export default function Avatar({ author }) {
       <div className="w-6 h-6 relative mr-2">
         <Image
           src={author.node.avatar.url}
-          layout="fill"
-          className="rounded-full"
+          fill
+          sizes="24px"
+          className="rounded-full object-cover"
           alt={name}
         />
       </div>
-      <div className="text-sm">{name}</div>
+      <div className="text-[14px] font-medium text-gray-900">{name}</div>
     </div>
   )
 }

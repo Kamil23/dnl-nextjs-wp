@@ -2,61 +2,85 @@ import Image from "next/image";
 import Link from "next/link";
 import { mediaSrc } from "../../lib/seo";
 import SaveRecipeButton from "../save-recipe-button";
+import { ArrowRightIcon, PlayIcon } from "../icons";
 
 function Stars({ value }: { value: number }) {
   return (
-    <span className="text-amber-400 tracking-tight" aria-hidden>
+    <span className="text-brand-500 tracking-[0.05em]" aria-hidden>
       {Array.from({ length: 5 }, (_, i) => (i < Math.round(value) ? "★" : "☆")).join("")}
     </span>
   );
 }
 
-function Fact({ icon, label, value }: { icon: string; label: string; value: string }) {
+const DIFFICULTY_LABELS = { latwy: "Łatwy", sredni: "Średni", trudny: "Trudny" };
+
+// Tailwind needs literal class names - no template-built grid-cols-N
+const SM_COLS = { 1: "sm:grid-cols-1", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-4" };
+
+function porcje(n: number) {
+  if (n === 1) return "porcja";
+  const t = n % 10;
+  const h = n % 100;
+  return t >= 2 && t <= 4 && (h < 12 || h > 14) ? "porcje" : "porcji";
+}
+
+// Macro split by ENERGY (4/9/4 kcal per gram), drawn as one segmented bar -
+// the "at a glance" view of what a portion is made of.
+function MacroBar({ protein, fat, carbs }: { protein: number; fat: number; carbs: number }) {
+  const parts = [
+    { key: "Białko", g: protein, kcal: protein * 4, color: "bg-brand-500" },
+    { key: "Tłuszcz", g: fat, kcal: fat * 9, color: "bg-rose-400" },
+    { key: "Węglowodany", g: carbs, kcal: carbs * 4, color: "bg-brand-200" },
+  ];
+  const total = parts.reduce((s, p) => s + p.kcal, 0);
+  if (!total) return null;
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl bg-white/80 backdrop-blur border border-gray-100 shadow-bottomSmall px-3 py-2.5 min-w-[5.5rem]">
-      <span className="text-lg leading-none mb-1" aria-hidden>{icon}</span>
-      <span className="text-[11px] uppercase tracking-wide text-gray-400">{label}</span>
-      <span className="text-sm font-semibold text-gray-800">{value}</span>
+    <div>
+      <div className="flex h-2 w-full gap-[3px]" aria-hidden>
+        {parts.map((p) =>
+          p.kcal > 0 ? (
+            <span
+              key={p.key}
+              className={`${p.color} h-full rounded-full`}
+              style={{ width: `${(p.kcal / total) * 100}%` }}
+            />
+          ) : null
+        )}
+      </div>
+      <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-gray-500">
+        {parts.map((p) => (
+          <div key={p.key} className="flex items-center gap-1.5">
+            <span className={`h-2 w-2 rounded-full ${p.color}`} aria-hidden />
+            <dt>{p.key}</dt>
+            <dd className="font-semibold text-gray-900 tabular-nums">{Math.round(p.g)} g</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }
 
-// Kompaktowy pasek makro na porcję - białko wyróżnione (główny hak diety).
-function Macro({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
-  return (
-    <span
-      className={`inline-flex items-baseline gap-1.5 rounded-full px-3 py-1.5 text-sm border ${
-        highlight ? "bg-amber-50 border-amber-200 text-amber-800" : "bg-gray-50 border-gray-100 text-gray-700"
-      }`}
-    >
-      <span className="font-bold">{value}</span>
-      <span className="text-xs text-gray-400">{label}</span>
-    </span>
-  );
-}
-
-const g = (v: unknown) => `${Math.round(Number(v))} g`;
-
-const DIFFICULTY_LABELS = { latwy: "Łatwy", sredni: "Średni", trudny: "Trudny" };
-
+// Recipe hero, Apple product-page style: photo, a big tight title, a quiet
+// rating line, and a spec strip of large numbers (time, kcal, protein,
+// servings) separated by hairlines, then the macro bar and the actions.
 export default function RecipeHero({ recipe }) {
-  const facts = [
-    recipe.totalTimeMin && { icon: "⏱️", label: "Czas", value: `${recipe.totalTimeMin} min` },
-    (recipe.servingsText || recipe.servings) && {
-      icon: "🍽️",
-      label: "Porcje",
-      value: String(recipe.servings ?? recipe.servingsText),
-    },
-    recipe.difficulty && { icon: "📊", label: "Trudność", value: DIFFICULTY_LABELS[recipe.difficulty] },
-    recipe.kcal && { icon: "🔥", label: "Kcal / porcję", value: `${recipe.kcal} kcal` },
-  ].filter(Boolean);
+  const servings = recipe.servings ?? null;
+  const specs = [
+    recipe.totalTimeMin && { value: String(recipe.totalTimeMin), unit: "min", label: "czas" },
+    recipe.kcal && { value: String(recipe.kcal), unit: "kcal", label: "na porcję" },
+    recipe.protein && { value: String(Math.round(Number(recipe.protein))), unit: "g", label: "białka" },
+    servings
+      ? { value: String(servings), unit: "", label: porcje(servings) }
+      : recipe.difficulty && { value: DIFFICULTY_LABELS[recipe.difficulty], unit: "", label: "trudność" },
+  ].filter(Boolean) as { value: string; unit: string; label: string }[];
 
   const categories = recipe.categories.filter((c) => c.name !== "Przepisy");
+  const hasMacros = recipe.protein || recipe.fat || recipe.carbs;
 
   return (
-    <section className="grid md:grid-cols-2 gap-8 md:gap-12 items-center mb-12">
+    <section className="grid md:grid-cols-[1.05fr_1fr] gap-8 md:gap-12 lg:gap-16 items-center">
       {recipe.heroImage && (
-        <div className="relative aspect-[4/3] md:aspect-square rounded-3xl overflow-hidden shadow-medium">
+        <div className="relative aspect-square md:aspect-[4/5] lg:aspect-square rounded-[28px] md:rounded-[32px] overflow-hidden bg-gray-100 animate-scale-in">
           {/* Self-hosted /uploads/* media: absolute in prod (Caddy serves it,
               the optimizer can't self-fetch a relative path), relative in dev.
               See mediaSrc(). */}
@@ -65,64 +89,77 @@ export default function RecipeHero({ recipe }) {
             alt={`Zdjęcie: ${recipe.title}`}
             fill
             priority
-            sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover contrast-125"
+            sizes="(max-width: 768px) 100vw, 600px"
+            className="object-cover"
           />
         </div>
       )}
       <div>
-        <div className="flex flex-wrap gap-2 mb-4">
-          {categories.map((c) => (
-            <Link
-              key={c.uri}
-              href={c.uri}
-              className="text-xs uppercase tracking-widest bg-gray-900 text-white rounded-full px-3 py-1 hover:bg-gray-700"
-            >
-              {c.name}
-            </Link>
-          ))}
-        </div>
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tighter leading-tight mb-4">
+        {categories.length > 0 && (
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] font-semibold uppercase tracking-[0.08em] text-brand-600 mb-4">
+            {categories.map((c) => (
+              <Link key={c.uri} href={c.uri} className="hover:text-brand-800 transition-colors">
+                {c.name}
+              </Link>
+            ))}
+          </p>
+        )}
+        <h1 className="text-[36px] sm:text-[44px] lg:text-[56px] font-semibold leading-[1.04] tracking-[-0.035em] text-gray-900">
           {recipe.title}
         </h1>
         {recipe.rating && (
-          <div className="flex items-center gap-2 mb-4 text-sm text-gray-600">
+          <a
+            href="#ocena"
+            className="mt-4 inline-flex items-center gap-2 text-[15px] text-gray-500 hover:text-gray-900 transition-colors"
+          >
             <Stars value={recipe.rating.value} />
-            <strong>{Number(recipe.rating.value).toFixed(1)}</strong>
-            <span className="text-gray-400">({recipe.rating.count} ocen)</span>
-          </div>
+            <strong className="font-semibold text-gray-900">{Number(recipe.rating.value).toFixed(1)}</strong>
+            <span>· {recipe.rating.count} ocen</span>
+          </a>
         )}
         {recipe.lead && (
-          <p className="text-gray-600 leading-relaxed mb-6 line-clamp-4">{recipe.lead}</p>
+          <p className="mt-5 text-[17px] md:text-[19px] leading-relaxed text-gray-500 line-clamp-4">{recipe.lead}</p>
         )}
-        {facts.length > 0 && (
-          <div className="flex flex-wrap gap-3 mb-3">
-            {facts.map((f) => (
-              <Fact key={f.label} {...f} />
+
+        {specs.length > 0 && (
+          <dl className={`mt-8 grid grid-cols-2 ${SM_COLS[Math.min(specs.length, 4)]} gap-y-5 border-y border-gray-200 py-5`}>
+            {specs.map((s, i) => (
+              <div
+                key={s.label}
+                className={`flex flex-col-reverse px-4 border-l border-gray-200 first:border-l-0 first:pl-0 ${
+                  i === 2 ? "border-l-0 pl-0 sm:border-l sm:pl-4" : ""
+                }`}
+              >
+                <dt className="mt-2 text-[13px] text-gray-500">{s.label}</dt>
+                <dd className="text-[28px] lg:text-[32px] font-semibold leading-none tracking-[-0.03em] text-gray-900 tabular-nums">
+                  {s.value}
+                  {s.unit && (
+                    <span className="ml-1 text-[15px] font-medium tracking-normal text-gray-500">{s.unit}</span>
+                  )}
+                </dd>
+              </div>
             ))}
+          </dl>
+        )}
+
+        {hasMacros && (
+          <div className="mt-6">
+            <MacroBar
+              protein={Number(recipe.protein) || 0}
+              fat={Number(recipe.fat) || 0}
+              carbs={Number(recipe.carbs) || 0}
+            />
           </div>
         )}
-        {(recipe.protein || recipe.fat || recipe.carbs) && (
-          <div className="flex flex-wrap items-center gap-2 mb-8">
-            <span className="text-[11px] uppercase tracking-wide text-gray-400 mr-1">Makro / porcję</span>
-            {recipe.protein && <Macro label="białka" value={g(recipe.protein)} highlight />}
-            {recipe.fat && <Macro label="tłuszczu" value={g(recipe.fat)} />}
-            {recipe.carbs && <Macro label="węgli" value={g(recipe.carbs)} />}
-          </div>
-        )}
-        <div className="flex flex-wrap gap-3">
-          <a
-            href="#przepis"
-            className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-full px-6 py-3 transition shadow-small"
-          >
-            Przejdź do przepisu ↓
+
+        <div className="mt-8 flex flex-wrap items-start gap-3 print:hidden">
+          <a href="#przepis" className="btn btn-primary btn-lg">
+            Przejdź do przepisu
+            <ArrowRightIcon className="w-4 h-4 rotate-90" />
           </a>
           {recipe.videoUrl && (
-            <a
-              href="#wideo"
-              className="inline-flex items-center gap-2 border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white font-semibold rounded-full px-6 py-[10px] transition"
-            >
-              <span aria-hidden>▶</span> Obejrzyj wideo
+            <a href="#wideo" className="btn btn-secondary btn-lg">
+              <PlayIcon className="w-3.5 h-3.5" /> Wideo
             </a>
           )}
           <SaveRecipeButton recipeId={recipe.id} />

@@ -38,6 +38,9 @@ export function toListingEdge(r: RecipeRow) {
         r.uri.startsWith("/artykuly/") || r.protein == null
           ? null
           : Math.round(Number(r.protein)),
+      // kcal i czas - meta pod tytułem karty (Apple-style: fakty zamiast zajawki)
+      kcal: r.uri.startsWith("/artykuly/") || r.kcal == null ? null : Math.round(Number(r.kcal)),
+      totalTimeMin: r.totalTimeMin ?? null,
     },
   };
 }
@@ -373,6 +376,9 @@ export async function listTikTokVideos(limit = 8) {
       heroImage: recipes.heroImage,
       videoUrl: sql<string>`coalesce(${recipes.videoUrl}, ${imports.tiktokUrl})`,
       videoViews: recipes.videoViews,
+      // The feed may show drafts (the video itself is public on TikTok), but
+      // only published recipes may be LINKED - a draft URI is a 404
+      published: sql<boolean>`${recipes.status} = 'published'`,
     })
     .from(recipes)
     .leftJoin(imports, and(eq(imports.recipeId, recipes.id), eq(imports.status, "approved")))
@@ -400,6 +406,7 @@ export async function listTikTokHits(limit = 8) {
       heroImage: recipes.heroImage,
       videoUrl: recipes.videoUrl,
       videoViews: recipes.videoViews,
+      published: sql<boolean>`${recipes.status} = 'published'`,
     })
     .from(recipes)
     .where(

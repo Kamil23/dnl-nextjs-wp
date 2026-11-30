@@ -10,13 +10,15 @@ import { AUTHOR_PAGE_PATH } from "./constants";
 // Nową samodzielną stronę (plikową, indeksowalną) dorzucasz do STANDALONE_PATHS.
 
 // Indeksowalne strony plikowe nieobjęte żadnym rejestrem ani tabelą `pages` (DB).
-// Pomijamy narzędzia noindex (np. /szukaj, /lista-zakupow) — nie należą do sitemapy.
+// Pomijamy narzędzia noindex (np. /szukaj, współdzielone /lista-zakupow/<id>/).
+// Sama /lista-zakupow/ jest indeksowana (landing listy z FAQ, od redesignu).
 const STANDALONE_PATHS = [
   "/",
   "/co-na-obiad/",
   "/z-lodowki/",
   "/kalkulatory/",
   "/konwerter/",
+  "/lista-zakupow/",
   AUTHOR_PAGE_PATH, // /autor/roksana/
 ];
 

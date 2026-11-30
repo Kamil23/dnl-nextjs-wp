@@ -4,6 +4,8 @@ import { useRouter } from 'next/router'
 import { useEffect, useRef, useState } from 'react'
 import Container from '../components/container'
 import MoreStories from '../components/more-stories'
+import { ChipRow, EmptyResult, Segmented, ToggleChip, ToolHeader } from '../components/tool-ui'
+import { CloseIcon, SearchIcon } from '../components/icons'
 import Layout from '../components/layout'
 import {
   searchEnabled,
@@ -47,49 +49,6 @@ function cardToEdge(c: Card) {
 // A visible, clickable filter pill - surfaces every search capability up front
 // (so users don't have to guess they can type "do 500 kcal") and shows a live
 // count of how many recipes match, updated as they search.
-function Chip({
-  active,
-  disabled,
-  count,
-  onClick,
-  children,
-}: {
-  active: boolean
-  disabled?: boolean
-  count?: number
-  onClick: () => void
-  children: React.ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className={`rounded-full px-3.5 py-1.5 text-sm border transition ${
-        active
-          ? 'bg-amber-500 border-amber-500 text-white'
-          : disabled
-            ? 'bg-gray-50 border-gray-100 text-gray-300 cursor-not-allowed'
-            : 'bg-white border-gray-200 text-gray-700 hover:border-amber-400'
-      }`}
-    >
-      {children}
-      {typeof count === 'number' && (
-        <span className={active ? 'opacity-80' : 'text-gray-400'}> {count}</span>
-      )}
-    </button>
-  )
-}
-
-function FacetRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="text-xs uppercase tracking-wide text-gray-400 w-full sm:w-24 sm:shrink-0">{label}</span>
-      {children}
-    </div>
-  )
-}
-
 // Search results are intentionally noindex - endless parameter combinations
 // would only dilute the crawl budget.
 export default function Search({ initialCards, initialCounts, initialTotal, dietOptions, params, searchOk }) {
@@ -166,9 +125,6 @@ export default function Search({ initialCards, initialCounts, initialTotal, diet
     run(q, cleared)
   }
 
-  const selectCls =
-    'border border-gray-300 rounded-full px-4 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-400'
-
   const posts = cards.map(cardToEdge)
 
   return (
@@ -178,27 +134,30 @@ export default function Search({ initialCards, initialCounts, initialTotal, diet
         <meta name="robots" content="noindex, follow" />
       </Head>
       <Container>
-        <h1 className="text-3xl font-bold tracking-tighter mb-6">Szukaj przepisu</h1>
+        <ToolHeader eyebrow="Przepisy" title="Szukaj przepisu" />
 
-        <div className="mb-3">
+        <div className="mt-8 flex max-w-[600px] items-center gap-3 rounded-full bg-white py-1.5 pl-5 pr-2 ring-1 ring-black/[0.08] shadow-card transition focus-within:ring-2 focus-within:ring-brand-500 focus-within:shadow-lift">
+          <SearchIcon className="w-5 h-5 text-gray-400 shrink-0" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Wpisz nazwę lub składnik, np. cukinia, twaróg…"
-            className="w-full sm:w-[28rem] border border-gray-300 rounded-full px-5 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-amber-400"
+            aria-label="Szukaj przepisu"
+            enterKeyHint="search"
+            className="min-w-0 flex-1 bg-transparent py-2.5 text-[17px] text-gray-900 placeholder:text-gray-400 focus:outline-none"
           />
+          {q && (
+            <button type="button" onClick={() => setQ('')} aria-label="Wyczyść" className="w-10 h-10 inline-flex items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 transition">
+              <CloseIcon className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
         {!q && (
-          <div className="flex flex-wrap items-center gap-2 mb-5 text-sm">
-            <span className="text-gray-400">Na przykład:</span>
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px]">
+            <span className="text-gray-500">Na przykład:</span>
             {['owsianka', 'kurczak', 'sernik', 'cukinia', 'twaróg'].map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setQ(s)}
-                className="rounded-full bg-amber-50 border border-amber-100 text-amber-700 px-3 py-1 hover:border-amber-300 transition"
-              >
+              <button key={s} type="button" onClick={() => setQ(s)} className="link-more">
                 {s}
               </button>
             ))}
@@ -206,11 +165,10 @@ export default function Search({ initialCards, initialCounts, initialTotal, diet
         )}
 
         {/* Każda możliwość wyszukiwarki widoczna wprost, z licznikiem na żywo */}
-        <p className="text-sm text-gray-500 mb-3">Albo zawęź jednym kliknięciem:</p>
-        <div className="space-y-2.5 mb-6">
-          <FacetRow label="Kalorie">
+        <div className="mt-8 surface p-5 sm:p-6 space-y-4">
+          <ChipRow label="Kalorie">
             {KCAL_BUCKETS.map((b) => (
-              <Chip
+              <ToggleChip
                 key={b}
                 active={filters.kcal === String(b)}
                 count={counts?.kcal?.[b]}
@@ -218,12 +176,12 @@ export default function Search({ initialCards, initialCounts, initialTotal, diet
                 onClick={() => toggle('kcal', String(b))}
               >
                 do {b} kcal
-              </Chip>
+              </ToggleChip>
             ))}
-          </FacetRow>
-          <FacetRow label="Czas">
+          </ChipRow>
+          <ChipRow label="Czas">
             {TIME_BUCKETS.map((b) => (
-              <Chip
+              <ToggleChip
                 key={b}
                 active={filters.czas === String(b)}
                 count={counts?.time?.[b]}
@@ -231,61 +189,67 @@ export default function Search({ initialCards, initialCounts, initialTotal, diet
                 onClick={() => toggle('czas', String(b))}
               >
                 {b === 60 ? 'do godziny' : `do ${b} minut`}
-              </Chip>
+              </ToggleChip>
             ))}
-          </FacetRow>
-          <FacetRow label="Dieta">
-            <Chip
+          </ChipRow>
+          <ChipRow label="Dieta">
+            <ToggleChip
               active={filters.bialko === '1'}
               count={counts?.protein}
               onClick={() => setFilter({ bialko: filters.bialko === '1' ? '' : '1' })}
             >
               Wysokobiałkowe ≥{HIGH_PROTEIN_MIN}g
-            </Chip>
+            </ToggleChip>
             {dietOptions.map((d) => (
-              <Chip
+              <ToggleChip
                 key={d.key}
                 active={filters.dieta === d.key}
                 count={counts?.diet?.[d.key]}
                 onClick={() => toggle('dieta', d.key)}
               >
                 {d.label}
-              </Chip>
+              </ToggleChip>
             ))}
-          </FacetRow>
+          </ChipRow>
         </div>
 
-        <div className="flex items-center justify-between mb-8 flex-wrap gap-3">
-          <label className="text-sm text-gray-500 flex items-center gap-2">
-            Sortuj:
-            <select value={filters.sort} onChange={(e) => setFilter({ sort: e.target.value })} className={selectCls}>
-              <option value="">Najnowsze</option>
-              <option value="oceny">Najlepiej oceniane</option>
-              <option value="najszybsze">Najszybsze</option>
-            </select>
-          </label>
+        <div className="mt-5 mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div className="w-full sm:w-auto sm:min-w-[26rem]">
+            <Segmented
+              label="Sortuj"
+              value={filters.sort}
+              onChange={(v) => setFilter({ sort: v })}
+              options={[
+                { value: '', label: 'Najnowsze' },
+                { value: 'oceny', label: 'Najlepiej oceniane' },
+                { value: 'najszybsze', label: 'Najszybsze' },
+              ]}
+            />
+          </div>
           {anyFilter && (
-            <button type="button" onClick={clearAll} className="text-sm text-gray-500 hover:text-gray-900 underline">
+            <button type="button" onClick={clearAll} className="link-more">
               Wyczyść filtry
             </button>
           )}
         </div>
 
         {!searchOk && posts.length === 0 && !loading ? (
-          <p className="text-gray-500 mb-24">
+          <p className="text-gray-500">
             Wyszukiwarka jest chwilowo niedostępna. Spróbuj odświeżyć stronę za moment.
           </p>
         ) : posts.length > 0 ? (
           <>
-            <p className={`text-sm mb-4 ${loading ? 'text-gray-300' : 'text-gray-400'}`}>
+            <p className={`text-[14px] mb-5 tabular-nums ${loading ? 'text-gray-400' : 'text-gray-500'}`}>
               {loading ? 'Szukam…' : `Znaleziono: ${total}`}
             </p>
             <MoreStories posts={posts} />
           </>
         ) : (
-          <p className="text-gray-500 mb-24">
-            {loading ? 'Szukam…' : 'Nic nie znaleziono 😔 Spróbuj innej frazy albo wyczyść filtry.'}
-          </p>
+          loading ? (
+            <p className="text-gray-500">Szukam…</p>
+          ) : (
+            <EmptyResult>Nic nie znaleziono. Spróbuj innej frazy albo wyczyść filtry.</EmptyResult>
+          )
         )}
       </Container>
     </Layout>

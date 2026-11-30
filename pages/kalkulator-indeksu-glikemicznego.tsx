@@ -4,7 +4,7 @@ import Container from '../components/container'
 import Layout from '../components/layout'
 import NewsletterSignup from '../components/newsletter-signup'
 import CalculatorLinks from '../components/calculator-links'
-import PostTitle from '../components/post-title'
+import { BigStat, EmptyResult, NumberField, ResultCard, SelectField, TABLE, ToolFaq, ToolHeader, ToolLayout, ToolSection } from '../components/tool-ui'
 import { MENU_EDGES } from '../lib/menu'
 import { SITE_TITLE, SITE_URL } from '../lib/constants'
 import { GI_PRODUCTS, glycemicLoad, glBand, giBand } from '../lib/nutrition'
@@ -40,7 +40,7 @@ const faqSchema = {
 
 const BAND_COLORS: Record<string, string> = {
   niski: 'text-emerald-600',
-  sredni: 'text-amber-600',
+  sredni: 'text-brand-700',
   wysoki: 'text-red-600',
 }
 
@@ -55,9 +55,6 @@ export default function GlycemicCalculator() {
   const carbsInPortion = valid ? (product.carbsPer100g * grams) / 100 : null
   const gl = carbsInPortion != null ? glycemicLoad(product.gi, carbsInPortion) : null
   const band = gl != null ? glBand(gl) : null
-
-  const inputCls =
-    'border border-gray-300 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-gray-400'
 
   return (
     <Layout menu={MENU_EDGES} preview={false}>
@@ -76,85 +73,85 @@ export default function GlycemicCalculator() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       </Head>
       <Container>
-        <article className="max-w-2xl mx-auto mb-24">
-          <PostTitle>Kalkulator ładunku glikemicznego</PostTitle>
-          <p className="text-gray-600 mb-8">
-            Indeks glikemiczny (IG) nie uwzględnia wielkości porcji - dlatego
-            liczy się <strong>ładunek glikemiczny</strong> (ŁG). Wybierz produkt
-            i podaj ile go zjadasz, a policzymy realny wpływ na poziom cukru.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-            <label className="block">
-              <span className="text-sm text-gray-700">Produkt</span>
-              <select value={productSlug} onChange={(e) => setProductSlug(e.target.value)} className={inputCls}>
-                {GI_PRODUCTS.map((p) => (
-                  <option key={p.slug} value={p.slug}>{p.name} (IG {p.gi})</option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className="text-sm text-gray-700">Porcja (g)</span>
-              <input inputMode="decimal" value={portion} onChange={(e) => setPortion(e.target.value)} className={inputCls} placeholder="np. 150" />
-            </label>
-          </div>
-
-          {gl != null && band && carbsInPortion != null ? (
-            <div className="rounded-xl border border-gray-200 shadow-small p-6 text-center">
-              <div className="text-sm text-gray-500">Ładunek glikemiczny porcji</div>
-              <div className="text-4xl font-bold">{gl.toFixed(1)}</div>
-              <div className={`mt-1 font-semibold ${BAND_COLORS[band.key]}`}>ładunek {band.label}</div>
-              <p className="text-sm text-gray-600 mt-4">
-                Porcja {Math.round(grams)} g zawiera ok. {carbsInPortion.toFixed(0)} g węglowodanów.
-                Indeks glikemiczny produktu to {product.gi} ({giBand(product.gi).label}).
-              </p>
-              <div className="mt-6 text-left">
-                <NewsletterSignup source="kalkulator" />
-              </div>
-            </div>
-          ) : (
-            <p className="text-sm text-gray-400 text-center">
-              Podaj poprawną wielkość porcji, a wynik pojawi się automatycznie.
-            </p>
-          )}
-
-          <h2 className="font-bold text-lg mt-14 mb-4">Indeks glikemiczny popularnych produktów</h2>
-          <div className="rounded-xl border border-gray-200 shadow-small overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-left text-gray-500">
-                  <tr>
-                    <th className="px-4 py-3 font-medium">Produkt</th>
-                    <th className="px-4 py-3 font-medium text-right">IG</th>
-                    <th className="px-4 py-3 font-medium text-right">Węgle / 100 g</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
+        <article>
+          <ToolHeader
+            eyebrow="Kalkulator"
+            title="Kalkulator ładunku glikemicznego"
+            lead={
+              <>
+                Indeks glikemiczny (IG) nie uwzględnia wielkości porcji - dlatego liczy się{' '}
+                <strong className="font-semibold text-gray-700">ładunek glikemiczny</strong> (ŁG). Wybierz produkt i podaj ile go
+                zjadasz, a policzymy realny wpływ na poziom cukru.
+              </>
+            }
+          />
+          <ToolLayout
+            form={
+              <div className="space-y-6">
+                <SelectField label="Produkt" value={productSlug} onChange={setProductSlug}>
                   {GI_PRODUCTS.map((p) => (
-                    <tr key={p.slug}>
-                      <td className="px-4 py-3">{p.name}</td>
-                      <td className={`px-4 py-3 text-right font-semibold ${BAND_COLORS[giBand(p.gi).key]}`}>{p.gi}</td>
-                      <td className="px-4 py-3 text-right text-gray-600">{p.carbsPer100g} g</td>
-                    </tr>
+                    <option key={p.slug} value={p.slug}>
+                      {p.name} (IG {p.gi})
+                    </option>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <p className="text-xs text-gray-400 mt-3">
-            Wartości orientacyjne - IG zmienia się z dojrzałością, obróbką i stopniem ugotowania produktu.
-          </p>
-
-          <h2 className="font-bold text-lg mt-12 mb-4">Częste pytania</h2>
-          <div className="space-y-6">
-            {FAQ.map((f) => (
-              <div key={f.q}>
-                <h3 className="font-bold mb-1">{f.q}</h3>
-                <p className="text-gray-600">{f.a}</p>
+                </SelectField>
+                <NumberField label="Porcja" value={portion} onChange={setPortion} unit="g" placeholder="150" />
               </div>
-            ))}
-          </div>
+            }
+            result={
+              gl != null && band && carbsInPortion != null ? (
+                <>
+                  <ResultCard>
+                    <BigStat
+                      label="Ładunek glikemiczny porcji"
+                      value={gl.toFixed(1).replace('.', ',')}
+                      tone={BAND_COLORS[band.key]}
+                      note={<span className={`font-semibold ${BAND_COLORS[band.key]}`}>ładunek {band.label}</span>}
+                    />
+                    <p className="mt-6 text-[15px] leading-relaxed text-gray-600">
+                      Porcja {Math.round(grams)} g zawiera ok. {carbsInPortion.toFixed(0)} g węglowodanów. Indeks glikemiczny produktu to{' '}
+                      {product.gi} ({giBand(product.gi).label}).
+                    </p>
+                  </ResultCard>
+                  <div className="mt-4">
+                    <NewsletterSignup source="kalkulator" />
+                  </div>
+                </>
+              ) : (
+                <EmptyResult>Podaj poprawną wielkość porcji, a wynik pojawi się automatycznie.</EmptyResult>
+              )
+            }
+          />
 
+          <ToolSection title="Indeks glikemiczny popularnych produktów">
+            <div className={TABLE.wrap}>
+              <div className="overflow-x-auto">
+                <table className={TABLE.table}>
+                  <thead className={TABLE.head}>
+                    <tr>
+                      <th className={TABLE.th}>Produkt</th>
+                      <th className={`${TABLE.th} text-right`}>IG</th>
+                      <th className={`${TABLE.th} text-right`}>Węgle / 100 g</th>
+                    </tr>
+                  </thead>
+                  <tbody className={TABLE.body}>
+                    {GI_PRODUCTS.map((p) => (
+                      <tr key={p.slug}>
+                        <td className={TABLE.td}>{p.name}</td>
+                        <td className={`${TABLE.td} text-right font-semibold tabular-nums ${BAND_COLORS[giBand(p.gi).key]}`}>{p.gi}</td>
+                        <td className={`${TABLE.td} text-right text-gray-600 tabular-nums`}>{p.carbsPer100g} g</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <p className="text-[13px] text-gray-500 mt-3">
+              Wartości orientacyjne - IG zmienia się z dojrzałością, obróbką i stopniem ugotowania produktu.
+            </p>
+          </ToolSection>
+
+          <ToolFaq items={FAQ} />
           <CalculatorLinks current="kalkulator-indeksu-glikemicznego" />
         </article>
       </Container>

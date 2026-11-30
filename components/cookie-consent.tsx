@@ -35,8 +35,8 @@ export default function CookieConsent({
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-[90] p-4 sm:p-6 pointer-events-none print:hidden">
-      <div className="pointer-events-auto mx-auto max-w-md rounded-2xl border border-amber-100 bg-white shadow-medium p-5 animate-consent-in">
-        <p className="font-bold tracking-tight mb-1">Pomożesz nam ulepszać przepisy? 🍪</p>
+      <div className="pointer-events-auto mx-auto max-w-md rounded-2xl border border-brand-100 bg-white shadow-medium p-5 animate-consent-in">
+        <p className="text-[17px] font-semibold tracking-[-0.02em] mb-1">Pomożesz nam ulepszać przepisy?</p>
         <p className="text-sm text-gray-600 leading-relaxed mb-4">
           Anonimowe statystyki pokazują nam, które przepisy smakują Ci
           najbardziej i co gotować dalej. Zero reklam, zero sprzedawania

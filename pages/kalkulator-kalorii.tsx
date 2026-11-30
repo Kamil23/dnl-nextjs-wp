@@ -5,7 +5,8 @@ import Container from '../components/container'
 import Layout from '../components/layout'
 import NewsletterSignup from '../components/newsletter-signup'
 import CalculatorLinks from '../components/calculator-links'
-import PostTitle from '../components/post-title'
+import BodyForm from '../components/body-form'
+import { BigStat, EmptyResult, ResultCard, ResultRow, ToolFaq, ToolHeader, ToolLayout } from '../components/tool-ui'
 import { MENU_EDGES } from '../lib/menu'
 import { SITE_TITLE, SITE_URL } from '../lib/constants'
 import { ACTIVITY_LEVELS, mifflinBmr, tdee, validBody, type Sex } from '../lib/nutrition'
@@ -53,9 +54,6 @@ export default function CalorieCalculator() {
   const bmr = valid ? mifflinBmr(sex, w, h, a) : null
   const cpm = bmr ? tdee(bmr, ACTIVITY_LEVELS[activity].factor) : null
 
-  const inputCls =
-    'border border-gray-300 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-gray-400'
-
   return (
     <Layout menu={MENU_EDGES} preview={false}>
       <Head>
@@ -73,87 +71,44 @@ export default function CalorieCalculator() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       </Head>
       <Container>
-        <article className="max-w-xl mx-auto mb-24">
-          <PostTitle>Kalkulator kalorii</PostTitle>
-          <p className="text-gray-600 mb-8">
-            Oblicz swoją podstawową przemianę materii (BMR) i całkowite dzienne
-            zapotrzebowanie kaloryczne (CPM) według wzoru Mifflina-St Jeor.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-            <label className="block">
-              <span className="text-sm text-gray-700">Płeć</span>
-              <select value={sex} onChange={(e) => setSex(e.target.value as Sex)} className={inputCls}>
-                <option value="k">Kobieta</option>
-                <option value="m">Mężczyzna</option>
-              </select>
-            </label>
-            <label className="block">
-              <span className="text-sm text-gray-700">Wiek (lata)</span>
-              <input inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value)} className={inputCls} placeholder="np. 30" />
-            </label>
-            <label className="block">
-              <span className="text-sm text-gray-700">Waga (kg)</span>
-              <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} className={inputCls} placeholder="np. 65" />
-            </label>
-            <label className="block">
-              <span className="text-sm text-gray-700">Wzrost (cm)</span>
-              <input inputMode="decimal" value={height} onChange={(e) => setHeight(e.target.value)} className={inputCls} placeholder="np. 170" />
-            </label>
-          </div>
-
-          <label className="block mb-8">
-            <span className="text-sm text-gray-700">Aktywność fizyczna</span>
-            <select value={activity} onChange={(e) => setActivity(parseInt(e.target.value, 10))} className={inputCls}>
-              {ACTIVITY_LEVELS.map((lvl, i) => (
-                <option key={i} value={i}>{lvl.label}</option>
-              ))}
-            </select>
-          </label>
-
-          {bmr && cpm ? (
-            <div className="rounded-xl border border-gray-200 shadow-small p-6 text-center">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <div className="text-sm text-gray-500">BMR</div>
-                  <div className="text-3xl font-bold">{bmr} kcal</div>
-                  <div className="text-xs text-gray-400 mt-1">podstawowa przemiana materii</div>
-                </div>
-                <div>
-                  <div className="text-sm text-gray-500">CPM</div>
-                  <div className="text-3xl font-bold">{cpm} kcal</div>
-                  <div className="text-xs text-gray-400 mt-1">całkowite zapotrzebowanie</div>
-                </div>
-              </div>
-              <p className="text-sm text-gray-600 mt-6">
-                Chcesz schudnąć? Celuj w ok. {Math.round(cpm * 0.85)} kcal
-                (deficyt ~15%). Budujesz masę? Ok. {Math.round(cpm * 1.1)} kcal.
-              </p>
-              <p className="text-sm text-gray-500 mt-2">
-                <Link href="/kalkulator-deficytu-kalorycznego/" className="underline">Policz deficyt dokładnie</Link>
-                {' · '}
-                <Link href="/kalkulator-makro/" className="underline">rozłóż na makro</Link>
-              </p>
-              <div className="mt-6 text-left">
-                <NewsletterSignup source="kalkulator" />
-              </div>
-            </div>
-          ) : (
-            <p className="text-sm text-gray-400 text-center">
-              Uzupełnij dane, a wynik pojawi się automatycznie.
-            </p>
-          )}
-
-          <h2 className="font-bold text-lg mt-14 mb-4">Częste pytania</h2>
-          <div className="space-y-6">
-            {FAQ.map((f) => (
-              <div key={f.q}>
-                <h3 className="font-bold mb-1">{f.q}</h3>
-                <p className="text-gray-600">{f.a}</p>
-              </div>
-            ))}
-          </div>
-
+        <article>
+          <ToolHeader
+            eyebrow="Kalkulator"
+            title="Kalkulator kalorii"
+            lead="Oblicz swoją podstawową przemianę materii (BMR) i całkowite dzienne zapotrzebowanie kaloryczne (CPM) według wzoru Mifflina-St Jeor."
+          />
+          <ToolLayout
+            form={
+              <BodyForm
+                sex={sex} setSex={setSex} age={age} setAge={setAge} weight={weight} setWeight={setWeight}
+                height={height} setHeight={setHeight} activity={activity} setActivity={setActivity}
+              />
+            }
+            result={
+              bmr && cpm ? (
+                <>
+                  <ResultCard>
+                    <BigStat label="Całkowite zapotrzebowanie (CPM)" value={cpm} unit="kcal" note="tyle jesz dziennie, żeby utrzymać wagę" />
+                    <div className="mt-6 border-t border-gray-100 divide-y divide-gray-100">
+                      <ResultRow title="BMR" sub="podstawowa przemiana materii" value={bmr} unit="kcal" />
+                      <ResultRow title="Chcesz schudnąć?" sub="deficyt ok. 15%" value={Math.round(cpm * 0.85)} unit="kcal" />
+                      <ResultRow title="Budujesz masę?" sub="nadwyżka ok. 10%" value={Math.round(cpm * 1.1)} unit="kcal" />
+                    </div>
+                    <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+                      <Link href="/kalkulator-deficytu-kalorycznego/" className="link-more">Policz deficyt dokładnie</Link>
+                      <Link href="/kalkulator-makro/" className="link-more">Rozłóż na makro</Link>
+                    </div>
+                  </ResultCard>
+                  <div className="mt-4">
+                    <NewsletterSignup source="kalkulator" />
+                  </div>
+                </>
+              ) : (
+                <EmptyResult>Uzupełnij dane, a wynik pojawi się automatycznie.</EmptyResult>
+              )
+            }
+          />
+          <ToolFaq items={FAQ} />
           <CalculatorLinks current="kalkulator-kalorii" />
         </article>
       </Container>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Container from "../components/container";
 import Layout from "../components/layout";
-import PostTitle from "../components/post-title";
+import { ChipRow, EmptyResult, ToggleChip, ToolFaq, ToolHeader } from "../components/tool-ui";
 import RecipeTile, { type RecipeTileData } from "../components/recipe-tile";
 import { MENU_EDGES } from "../lib/menu";
 import { SITE_TITLE, SITE_URL } from "../lib/constants";
@@ -155,75 +155,75 @@ export default function ZLodowki() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       </Head>
       <Container>
-        <div className="max-w-2xl mx-auto text-center">
-          <PostTitle>Z lodówki 🧊</PostTitle>
-          <p className="text-gray-600 mb-6">
-            Wpisz, co masz pod ręką, a pokażemy, co z tego ugotujesz. Im więcej Twoich
-            składników pasuje do przepisu, tym wyżej trafia on na listę: z kaloriami,
-            białkiem i czasem przygotowania na karcie.
-          </p>
+        <ToolHeader
+          eyebrow="Szukaj po składnikach"
+          title="Z lodówki"
+          lead="Wpisz, co masz pod ręką, a pokażemy, co z tego ugotujesz. Im więcej Twoich składników pasuje do przepisu, tym wyżej trafia on na listę: z kaloriami, białkiem i czasem przygotowania na karcie."
+        />
 
-          {chips.length > 0 && (
-            <div className="mb-3 flex flex-wrap justify-center gap-2">
-              {chips.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => removeChip(c)}
-                  aria-label={`Usuń składnik ${c}`}
-                  className="rounded-full bg-amber-500 border border-amber-500 text-white px-3.5 py-1.5 text-sm hover:bg-amber-600 hover:border-amber-600 transition"
-                >
-                  {c} <span aria-hidden="true">✕</span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          <input
-            value={input}
-            onChange={(e) => onInputChange(e.target.value)}
-            onKeyDown={onKeyDown}
-            placeholder="Wpisz składnik, np. kurczak, i naciśnij Enter"
-            className="w-full sm:w-[28rem] border border-gray-300 rounded-full px-5 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-amber-400"
-          />
-          <p className="text-xs text-gray-400 mt-2">
+        <div className="mt-10 md:mt-12 surface p-5 sm:p-7 md:p-8 max-w-3xl">
+          <label htmlFor="skladnik" className="block text-[13px] font-medium text-gray-600 mb-2">
+            Twoje składniki
+          </label>
+          {/* Token field: chosen ingredients live inside the input, like Mail recipients */}
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-2 pl-3 ring-1 ring-inset ring-black/[0.06] transition focus-within:ring-2 focus-within:ring-brand-500">
+            {chips.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => removeChip(c)}
+                aria-label={`Usuń składnik ${c}`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-gray-900 pl-3 pr-2 py-1.5 text-[14px] font-medium text-white hover:bg-black transition"
+              >
+                {c}
+                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-white/70" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                  <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </button>
+            ))}
+            <input
+              id="skladnik"
+              value={input}
+              onChange={(e) => onInputChange(e.target.value)}
+              onKeyDown={onKeyDown}
+              placeholder={chips.length ? "Dodaj kolejny…" : "np. kurczak, i naciśnij Enter"}
+              enterKeyHint="enter"
+              autoComplete="off"
+              className="min-w-[10rem] flex-1 bg-transparent px-1 py-2 text-[17px] text-gray-900 placeholder:text-gray-400 focus:outline-none"
+            />
+          </div>
+          <p className="mt-2 text-[12px] text-gray-500">
             Enter lub przecinek dodaje składnik. Możesz podać do {MAX_CHIPS} składników.
           </p>
 
           {dostepneSugestie.length > 0 && chips.length < MAX_CHIPS && (
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm">
-              <span className="text-gray-400">Na przykład:</span>
-              {dostepneSugestie.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => addChips([s])}
-                  className="rounded-full bg-amber-50 border border-amber-100 text-amber-700 px-3 py-1 hover:border-amber-300 transition"
-                >
-                  {s}
-                </button>
-              ))}
+            <div className="mt-5">
+              <ChipRow label="Na przykład">
+                {dostepneSugestie.map((sug) => (
+                  <ToggleChip key={sug} onClick={() => addChips([sug])}>
+                    {sug}
+                  </ToggleChip>
+                ))}
+              </ChipRow>
             </div>
           )}
         </div>
 
-        <div className="mt-10 mb-16">
+        <div className="mt-10">
           {chips.length > 0 && (
-            <p className={`text-sm mb-4 text-center ${loading ? "text-gray-300" : "text-gray-400"}`}>
+            <p className={`text-[14px] mb-5 tabular-nums ${loading ? "text-gray-400" : "text-gray-500"}`}>
               {loading ? "Szukam…" : searched ? `Znaleziono: ${hits.length}` : ""}
             </p>
           )}
 
           {hits.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
               {hits.map((h) => (
                 <div key={h.uri} className="relative">
                   <span
                     title={`Pasuje: ${h.matched.join(", ")}`}
-                    className={`pointer-events-none absolute left-2 top-2 z-10 rounded-full px-2.5 py-1 text-xs font-semibold shadow-bottomSmall ${
-                      h.matchedCount === h.total
-                        ? "bg-emerald-600 text-white"
-                        : "bg-white/90 backdrop-blur text-gray-800"
+                    className={`pointer-events-none absolute right-3 top-3 z-10 rounded-full px-2.5 py-1 text-[12px] font-semibold backdrop-blur-md ${
+                      h.matchedCount === h.total ? "bg-emerald-600 text-white" : "bg-white/85 text-gray-900"
                     }`}
                   >
                     pasuje {h.matchedCount} z {h.total}
@@ -233,35 +233,18 @@ export default function ZLodowki() {
               ))}
             </div>
           ) : chips.length > 0 && searched && !loading ? (
-            <p className="text-center text-gray-500">
-              Nic nie znalazłam. Spróbuj mniejszej liczby składników albo prostszych nazw.
-            </p>
+            <EmptyResult>Nic nie znalazłam. Spróbuj mniejszej liczby składników albo prostszych nazw.</EmptyResult>
           ) : null}
         </div>
 
-        <div className="max-w-2xl mx-auto mb-24">
-          <h2 className="font-bold text-lg mb-4">Częste pytania</h2>
-          <div className="space-y-6">
-            {FAQ.map((f) => (
-              <div key={f.q}>
-                <h3 className="font-bold mb-1">{f.q}</h3>
-                <p className="text-gray-600">{f.a}</p>
-              </div>
-            ))}
-          </div>
+        <ToolFaq items={FAQ} />
 
-          <p className="text-sm text-gray-400 mt-10">
-            Wolisz szukać po nazwie? Skorzystaj z{" "}
-            <Link href="/szukaj/" className="underline underline-offset-2">
-              wyszukiwarki przepisów
-            </Link>{" "}
-            albo{" "}
-            <Link href="/co-na-obiad/" className="underline underline-offset-2">
-              wylosuj obiad
-            </Link>
-            .
-          </p>
-        </div>
+        <p className="mt-10 max-w-3xl text-[15px] text-gray-500">
+          Wolisz szukać po nazwie? Skorzystaj z{" "}
+          <Link href="/szukaj/" className="link-more">wyszukiwarki przepisów</Link>{" "}
+          albo{" "}
+          <Link href="/co-na-obiad/" className="link-more">wylosuj obiad</Link>
+        </p>
       </Container>
     </Layout>
   );

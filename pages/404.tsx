@@ -10,30 +10,30 @@ export default function NotFound() {
     <Layout menu={MENU_EDGES} preview={false}>
       <Container>
         <section className="min-h-[52vh] flex flex-col items-center justify-center text-center py-24">
-          <p className="font-mono text-sm tracking-[0.3em] text-amber-600 mb-4">404</p>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
+          <p className="text-[96px] md:text-[140px] font-semibold leading-none tracking-[-0.05em] text-gradient mb-6">404</p>
+          <h1 className="text-[32px] md:text-[44px] font-semibold tracking-[-0.03em] leading-tight mb-4">
             Nie znaleźliśmy tej strony
           </h1>
-          <p className="text-gray-500 max-w-md mb-9">
+          <p className="text-[17px] md:text-[19px] text-gray-500 max-w-md mb-10">
             Ten przepis mógł zmienić adres albo go u nas nie ma. Zajrzyj do
             wszystkich przepisów, poszukaj czegoś dobrego, albo wróć na start.
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
             <Link
               href="/"
-              className="rounded-full bg-gray-900 text-white px-6 py-2.5 text-sm font-medium hover:bg-gray-700 transition-colors"
+              className="btn btn-dark"
             >
               Strona główna
             </Link>
             <Link
               href="/przepisy/"
-              className="rounded-full border border-gray-300 px-6 py-2.5 text-sm font-medium hover:border-gray-900 transition-colors"
+              className="btn btn-secondary"
             >
               Wszystkie przepisy
             </Link>
             <Link
               href="/szukaj/"
-              className="rounded-full border border-gray-300 px-6 py-2.5 text-sm font-medium hover:border-gray-900 transition-colors"
+              className="btn btn-secondary"
             >
               Szukaj
             </Link>

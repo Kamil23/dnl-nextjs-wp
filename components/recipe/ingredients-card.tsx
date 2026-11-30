@@ -4,6 +4,7 @@ import { scaleIngredient } from "../../lib/quantity";
 import { addRecipeItems } from "../../lib/shopping-list";
 import { track } from "../../lib/ga-events";
 import CookMode from "./cook-mode";
+import { useIngredientChecks } from "./use-ingredient-checks";
 
 type Substitution = {
   ingredientText: string;
@@ -24,7 +25,8 @@ export default function IngredientsCard({
 }) {
   const baseServings: number | null = recipe.servings ?? null;
   const [servings, setServings] = useState(baseServings ?? 1);
-  const [checked, setChecked] = useState<Record<string, boolean>>({});
+  // persisted + shared with cook mode
+  const { checked, toggle } = useIngredientChecks(recipe.slug);
   const [openSub, setOpenSub] = useState<Record<string, boolean>>({});
   // ingredientText w zamiennikach to dosłowny rawText pozycji (pilnuje tego generator)
   const subByText = new Map(substitutions.map((s) => [s.ingredientText, s]));
@@ -37,7 +39,6 @@ export default function IngredientsCard({
   const [wakeLockOn, setWakeLockOn] = useState(false);
   const [cookMode, setCookMode] = useState(false);
   const [addedToList, setAddedToList] = useState(false);
-  const storageKey = `dnl-ingredients-${recipe.slug}`;
 
   function addToShoppingList() {
     addRecipeItems(
@@ -54,21 +55,6 @@ export default function IngredientsCard({
   function changeServings(next: number) {
     setServings(next);
     track("scale_servings", { recipe_id: recipe.id, servings: next });
-  }
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved) setChecked(JSON.parse(saved));
-    } catch {}
-  }, [storageKey]);
-
-  function toggle(key: string) {
-    const next = { ...checked, [key]: !checked[key] };
-    setChecked(next);
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
-    } catch {}
   }
 
   // Screen wake lock - re-acquired on tab return, released on toggle off
@@ -98,24 +84,25 @@ export default function IngredientsCard({
   const factor = baseServings ? servings / baseServings : 1;
 
   return (
-    <div className="rounded-3xl border border-gray-100 bg-white shadow-medium p-6 print-recipe">
-      <div className="flex items-center justify-between mb-5">
-        <h2 className="text-xl font-bold tracking-tight">Składniki</h2>
+    <div className="card p-6 md:p-7 print-recipe">
+      <div className="flex items-center justify-between gap-3 mb-5">
+        <h2 className="text-[24px] font-semibold tracking-[-0.025em]">Składniki</h2>
         {baseServings && (
-          <div className="flex items-center gap-1 rounded-full border border-gray-200 px-1 py-0.5" aria-label="Liczba porcji">
+          <div className="flex items-center gap-0.5 rounded-full bg-gray-50 p-1" aria-label="Liczba porcji">
             <button
               onClick={() => changeServings(Math.max(1, servings - 1))}
-              className="w-7 h-7 rounded-full hover:bg-gray-100 text-gray-600 font-bold"
+              className="w-8 h-8 rounded-full bg-white shadow-bottomSmall text-gray-700 text-lg leading-none hover:bg-gray-100 transition disabled:opacity-40"
+              disabled={servings <= 1}
               aria-label="Mniej porcji"
             >
               −
             </button>
-            <span className="text-sm font-semibold w-16 text-center">
+            <span className="text-[14px] font-semibold w-[4.5rem] text-center tabular-nums">
               {servings} {servings === 1 ? "porcja" : servings < 5 ? "porcje" : "porcji"}
             </span>
             <button
               onClick={() => changeServings(servings + 1)}
-              className="w-7 h-7 rounded-full hover:bg-gray-100 text-gray-600 font-bold"
+              className="w-8 h-8 rounded-full bg-white shadow-bottomSmall text-gray-700 text-lg leading-none hover:bg-gray-100 transition"
               aria-label="Więcej porcji"
             >
               +
@@ -127,27 +114,40 @@ export default function IngredientsCard({
       {recipe.ingredientGroups.map((group, gi) => (
         <div key={gi} className="mb-4 last:mb-0">
           {group.title && (
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">
+            <h3 className="text-[12px] font-semibold text-gray-500 uppercase tracking-[0.08em] mt-5 mb-2">
               {group.title}
             </h3>
           )}
-          <ul className="space-y-1">
+          <ul className="-mx-2">
             {group.items.map((item, ii) => {
               const key = `${gi}-${ii}`;
               const isChecked = !!checked[key];
               const sub = subByText.get(item);
               return (
                 <li key={key}>
-                  <label className="flex items-start gap-3 cursor-pointer rounded-xl px-2 py-1.5 hover:bg-amber-50 transition group">
+                  <label className="flex items-start gap-3 cursor-pointer rounded-2xl px-2 py-2 hover:bg-gray-50 transition group">
                     <input
                       type="checkbox"
                       checked={isChecked}
                       onChange={() => toggle(key)}
-                      className="mt-1 w-4 h-4 accent-amber-500 shrink-0"
+                      className="peer sr-only"
                     />
+                    {/* Custom round check, iOS Reminders style */}
                     <span
-                      className={`text-[15px] leading-relaxed ${
-                        isChecked ? "text-gray-300 line-through" : "text-gray-700"
+                      aria-hidden
+                      className={`mt-[3px] w-[18px] h-[18px] shrink-0 rounded-full flex items-center justify-center transition duration-300 ease-apple peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 peer-focus-visible:ring-offset-2 ${
+                        isChecked ? "bg-brand-600 scale-100" : "ring-[1.5px] ring-inset ring-gray-300 group-hover:ring-gray-400"
+                      }`}
+                    >
+                      {isChecked && (
+                        <svg viewBox="0 0 12 12" className="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="m2.5 6.2 2.3 2.3 4.7-5" />
+                        </svg>
+                      )}
+                    </span>
+                    <span
+                      className={`text-[16px] leading-[1.45] transition-colors ${
+                        isChecked ? "text-gray-400 line-through decoration-gray-300" : "text-gray-800"
                       }`}
                     >
                       {scaleIngredient(item, factor)}
@@ -162,24 +162,24 @@ export default function IngredientsCard({
                         }}
                         title="Zobacz, czym zastąpić"
                         aria-expanded={!!openSub[key]}
-                        className={`ml-auto shrink-0 rounded-full px-2 py-0.5 text-xs border transition ${
+                        className={`ml-auto shrink-0 rounded-full px-2.5 py-1 text-[12px] font-medium transition ${
                           openSub[key]
-                            ? "bg-amber-500 border-amber-500 text-white"
-                            : "bg-white border-amber-200 text-amber-700 hover:border-amber-400 opacity-70 group-hover:opacity-100"
+                            ? "bg-brand-600 text-white"
+                            : "bg-brand-50 text-brand-700 hover:bg-brand-100"
                         }`}
                       >
-                        🔁 zamień
+                        zamień
                       </button>
                     )}
                   </label>
                   {sub && openSub[key] && (
-                    <div className="ml-9 mr-2 mb-1 rounded-xl bg-amber-50 border border-amber-100 px-3 py-2 text-sm">
+                    <div className="ml-9 mr-2 mb-2 rounded-2xl bg-gray-50 px-3.5 py-2.5 text-[14px] animate-scale-in">
                       <span className="font-medium text-gray-800">{sub.substitute}</span>
                       {sub.effect && <span className="text-gray-600"> · {sub.effect}</span>}
                       {sub.kcalDelta != null && sub.kcalDelta !== 0 && (
                         <span
                           className={`ml-1.5 font-semibold ${
-                            sub.kcalDelta < 0 ? "text-emerald-600" : "text-amber-700"
+                            sub.kcalDelta < 0 ? "text-emerald-600" : "text-brand-700"
                           }`}
                         >
                           {sub.kcalDelta > 0 ? "+" : ""}
@@ -196,7 +196,7 @@ export default function IngredientsCard({
       ))}
 
       {baseServings && factor !== 1 && (
-        <p className="text-xs text-gray-400 mt-3">
+        <p className="text-[12px] text-gray-500 mt-3">
           Ilości przeliczone z {baseServings} na {servings} porcji. Składniki bez
           podanej liczby zostają bez zmian.
         </p>
@@ -205,9 +205,9 @@ export default function IngredientsCard({
       {recipe.steps.length > 0 && (
         <button
           onClick={() => setCookMode(true)}
-          className="mt-5 w-full rounded-2xl bg-gray-900 hover:bg-amber-500 text-white font-semibold py-3 transition print:hidden"
+          className="btn btn-dark btn-lg mt-6 w-full print:hidden"
         >
-          🍳 Tryb gotowania krok po kroku
+          Tryb gotowania krok po kroku
         </button>
       )}
       {cookMode && (
@@ -216,10 +216,8 @@ export default function IngredientsCard({
 
       <button
         onClick={addToShoppingList}
-        className={`mt-3 w-full rounded-2xl border-2 font-semibold py-3 transition print:hidden ${
-          addedToList
-            ? "border-green-500 text-green-600 bg-green-50"
-            : "border-gray-200 text-gray-700 hover:border-amber-400"
+        className={`btn btn-lg mt-2.5 w-full print:hidden ${
+          addedToList ? "bg-emerald-50 text-emerald-700" : "btn-secondary"
         }`}
       >
         {addedToList ? (
@@ -230,25 +228,38 @@ export default function IngredientsCard({
             </Link>
           </>
         ) : (
-          "🛒 Dodaj składniki do listy zakupów"
+          "Dodaj do listy zakupów"
         )}
       </button>
 
-      <div className="border-t border-gray-100 mt-5 pt-4 flex items-center justify-between gap-3 print:hidden">
-        <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+      <div className="border-t border-gray-100 mt-6 pt-4 flex items-center justify-between gap-3 print:hidden">
+        <label className="flex items-center gap-2.5 text-[14px] text-gray-600 cursor-pointer select-none">
           <input
             type="checkbox"
             checked={wakeLockOn}
             onChange={(e) => setWakeLockOn(e.target.checked)}
-            className="w-4 h-4 accent-amber-500"
+            className="peer sr-only"
           />
-          🔆 Nie wygaszaj ekranu
+          {/* iOS-style switch */}
+          <span
+            aria-hidden
+            className={`relative w-9 h-[22px] rounded-full transition-colors duration-300 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500 peer-focus-visible:ring-offset-2 ${
+              wakeLockOn ? "bg-emerald-500" : "bg-gray-200"
+            }`}
+          >
+            <span
+              className={`absolute top-[2px] left-[2px] w-[18px] h-[18px] rounded-full bg-white shadow-small transition-transform duration-300 ease-apple ${
+                wakeLockOn ? "translate-x-[14px]" : ""
+              }`}
+            />
+          </span>
+          Nie wygaszaj ekranu
         </label>
         <button
           onClick={() => window.print()}
-          className="text-sm text-gray-500 hover:text-gray-800"
+          className="text-[14px] text-gray-500 hover:text-gray-900 transition-colors"
         >
-          🖨️ Drukuj
+          Drukuj
         </button>
       </div>
     </div>

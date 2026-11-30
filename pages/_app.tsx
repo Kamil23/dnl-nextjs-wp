@@ -4,6 +4,7 @@ import Script from 'next/script'
 import { useEffect, useState } from 'react'
 import CookieConsent, { readConsent, type Consent } from '../components/cookie-consent'
 import { GA_MEASUREMENT_ID } from '../lib/constants'
+import { startListSync } from '../lib/shopping-list'
 import '../styles/index.css'
 
 // GA loads only in production builds AND only after the visitor consented in
@@ -16,6 +17,14 @@ function MyApp({ Component, pageProps }: AppProps) {
   // "unset" until the effect reads localStorage - prevents a hydration
   // mismatch and a banner flash for visitors who already decided
   const [consent, setConsent] = useState<Consent | null | 'unset'>('unset')
+
+  // Shopping-list outbox: deliver changes queued while offline on whatever
+  // page the visitor opens next (no network call when the queue is empty)
+  useEffect(() => {
+    // App hydrated: the reveal failsafe in _document can stand down
+    ;(window as any).__dnlReady = true
+    startListSync()
+  }, [])
 
   useEffect(() => {
     setConsent(readConsent())

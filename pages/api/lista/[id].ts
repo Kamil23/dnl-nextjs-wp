@@ -4,6 +4,7 @@ import { db, dbSchema } from "../../../lib/db";
 import { applyOp, migrateList, type ListOp } from "../../../lib/shopping-list-ops";
 import { listOpSchema, uuidSchema } from "../../../lib/server/list-validation";
 import { publish } from "../../../lib/server/list-bus";
+import { markApplied, wasApplied } from "../../../lib/server/applied-ops";
 
 const { sharedLists } = dbSchema;
 
@@ -30,6 +31,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(400).json({ error: "Bad request" });
     }
     const op = parsed.data as ListOp;
+    // Outbox retries carry the same id - apply each op at most once
+    const rawOpId = req.headers["x-op-id"];
+    const opId = typeof rawOpId === "string" && rawOpId.length <= 64 ? rawOpId : null;
 
     if (op.op === "rename") {
       const [row] = await db
@@ -44,6 +48,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // SELECT ... FOR UPDATE serializes concurrent editors on the same list;
     // ops are applied server-side so the stored state never forks
+    let duplicate = false;
     const next = await db.transaction(async (tx) => {
       const [row] = await tx
         .select()
@@ -51,6 +56,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         .where(eq(sharedLists.id, id.data))
         .for("update");
       if (!row) return null;
+      // Checked under the row lock, so two tabs racing the same op serialize
+      if (opId && wasApplied(id.data, opId)) {
+        duplicate = true;
+        return migrateList(row.data);
+      }
       const updated = applyOp(migrateList(row.data), op);
       await tx
         .update(sharedLists)
@@ -60,6 +70,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     });
 
     if (!next) return res.status(404).json({ error: "Not found" });
+    if (duplicate) return res.json({ data: next, duplicate: true });
+    if (opId) markApplied(id.data, opId);
     publish(id.data, "list", next);
     return res.json({ data: next });
   }

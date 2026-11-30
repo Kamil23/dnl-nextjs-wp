@@ -57,7 +57,7 @@ export default function InfiniteRecipes({
 
   return (
     <>
-      {posts.length > 0 && <MoreStories posts={posts} />}
+      {posts.length > 0 && <MoreStories posts={posts} eager={3} />}
       {page < totalPages && (
         <div ref={sentinelRef} className="-mt-24 mb-16 text-center text-sm text-gray-400">
           Ładowanie kolejnych przepisów…

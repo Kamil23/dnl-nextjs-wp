@@ -1,33 +1,30 @@
 import Link from "next/link";
 import { ChevronRightIcon } from "./icons";
 
+// Quiet 12 px trail above the content, like apple.com's product breadcrumbs.
 export default function Breadcrumbs({ categories, title }) {
   const parentCategory = categories.find((cat) => !cat.node.parentId);
   const [childCategory] = categories.filter((cat) => cat.node.parentId);
+  const crumbs = [
+    { href: "/", label: "Strona główna" },
+    parentCategory && { href: parentCategory.node.uri, label: parentCategory.node.name },
+    childCategory && { href: childCategory.node.uri, label: childCategory.node.name },
+  ].filter(Boolean) as { href: string; label: string }[];
   return (
-    <div className="mt-8 flex space-x-1 items-center">
-      <Link href={"/"} className="text-sm">
-        Strona główna
-      </Link>
-      <ChevronRightIcon className="w-3 h-3 text-gray-400" />
-      {parentCategory ? (
-        <>
-          <Link href={parentCategory.node.uri} className="text-sm">
-            {parentCategory.node.name}
-          </Link>
-          <ChevronRightIcon className="w-3 h-3 text-gray-400" />
-        </>
-      ) : null}
-      {childCategory ? (
-        <>
-          <Link href={childCategory.node.uri} className="text-sm">
-            {childCategory.node.name}
-          </Link>
-          <ChevronRightIcon className="w-3 h-3 text-gray-400" />
-        </>
-      ) : null}
-
-      <span className="text-sm">{title}</span>
-    </div>
+    <nav aria-label="Okruszki" className="pt-6 md:pt-8">
+      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] text-gray-500">
+        {crumbs.map((c) => (
+          <li key={c.href} className="inline-flex items-center gap-1.5">
+            <Link href={c.href} className="hover:text-gray-900 transition-colors">
+              {c.label}
+            </Link>
+            <ChevronRightIcon className="w-2.5 h-2.5 text-gray-400" />
+          </li>
+        ))}
+        <li className="text-gray-900 truncate max-w-[60vw]" aria-current="page">
+          <span dangerouslySetInnerHTML={{ __html: title }} />
+        </li>
+      </ol>
+    </nav>
   );
 }

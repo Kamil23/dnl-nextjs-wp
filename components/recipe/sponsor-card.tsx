@@ -21,8 +21,8 @@ export default function SponsorCard({
   }
 
   return (
-    <aside className="mt-4 rounded-2xl border border-gray-200 bg-gray-50 p-4 print:hidden">
-      <div className="text-[10px] uppercase tracking-widest text-gray-400 mb-1">
+    <aside className="mt-4 surface p-5 print:hidden">
+      <div className="text-[11px] uppercase tracking-[0.08em] text-gray-500 mb-1.5">
         Współpraca reklamowa
       </div>
       <p className="text-sm text-gray-700">
@@ -34,11 +34,11 @@ export default function SponsorCard({
           {sponsor.code && (
             <button
               onClick={copyCode}
-              className="inline-flex items-center gap-2 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 px-4 py-2 font-mono font-bold text-amber-900 hover:bg-amber-100 transition"
+              className="inline-flex items-center gap-2 rounded-2xl border-[1.5px] border-dashed border-brand-400 bg-white px-4 py-2 font-mono font-bold text-brand-900 hover:bg-brand-50 transition"
               title="Kliknij, aby skopiować kod"
             >
               {sponsor.code}
-              <span className="text-xs font-sans font-normal text-amber-700">
+              <span className="text-xs font-sans font-normal text-brand-700">
                 {copied ? "✓ skopiowano" : "kopiuj"}
               </span>
             </button>
@@ -48,7 +48,7 @@ export default function SponsorCard({
               href={sponsor.url}
               target="_blank"
               rel="sponsored noopener"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700 transition"
+              className="btn btn-dark"
             >
               Do sklepu {sponsor.brand} ↗
             </a>

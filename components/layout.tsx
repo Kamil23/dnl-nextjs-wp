@@ -10,7 +10,7 @@ export default function Layout({ preview, menu, children }) {
       <div className="min-h-screen">
         <Alert preview={preview} />
         <Intro menu={menu} />
-        <main>{children}</main>
+        <main className="pb-20 md:pb-28">{children}</main>
       </div>
       <Footer />
     </>

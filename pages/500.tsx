@@ -8,28 +8,15 @@ export default function ServerError() {
   return (
     <Layout menu={MENU_EDGES} preview={false}>
       <Container>
-        <section className="min-h-[52vh] flex flex-col items-center justify-center text-center py-24">
-          <p className="font-mono text-sm tracking-[0.3em] text-amber-600 mb-4">500</p>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
-            Coś poszło nie tak
-          </h1>
-          <p className="text-gray-500 max-w-md mb-9">
-            Po naszej stronie wystąpił błąd. Spróbuj odświeżyć stronę za chwilę,
-            albo wróć na stronę główną.
+        <section className="min-h-[56vh] flex flex-col items-center justify-center text-center py-24">
+          <p className="text-[96px] md:text-[140px] font-semibold leading-none tracking-[-0.05em] text-gradient mb-6">500</p>
+          <h1 className="text-[32px] md:text-[44px] font-semibold tracking-[-0.03em] leading-tight mb-4">Coś poszło nie tak</h1>
+          <p className="text-[17px] md:text-[19px] text-gray-500 max-w-md mb-10">
+            Po naszej stronie wystąpił błąd. Spróbuj odświeżyć stronę za chwilę, albo wróć na stronę główną.
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
-            <Link
-              href="/"
-              className="rounded-full bg-gray-900 text-white px-6 py-2.5 text-sm font-medium hover:bg-gray-700 transition-colors"
-            >
-              Strona główna
-            </Link>
-            <Link
-              href="/przepisy/"
-              className="rounded-full border border-gray-300 px-6 py-2.5 text-sm font-medium hover:border-gray-900 transition-colors"
-            >
-              Wszystkie przepisy
-            </Link>
+            <Link href="/" className="btn btn-dark">Strona główna</Link>
+            <Link href="/przepisy/" className="btn btn-secondary">Wszystkie przepisy</Link>
           </div>
         </section>
       </Container>

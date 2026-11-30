@@ -127,3 +127,89 @@ export function MailIcon({ className = "w-4 h-4" }: IconProps) {
     </svg>
   );
 }
+
+// ── Stroke icons for the Apple-style UI (1.6 px line, round caps) ─────────
+const stroke = (children: React.ReactNode, width = "1.7") =>
+  function StrokeIcon({ className = "w-5 h-5" }: IconProps) {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={width}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+        aria-hidden
+      >
+        {children}
+      </svg>
+    );
+  };
+
+export const SearchIcon = stroke(
+  <>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="m20 20-4.2-4.2" />
+  </>
+);
+
+export const HeartIcon = stroke(
+  <path d="M12 20.2s-7.5-4.4-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.7c0 5.8-7.5 10.2-7.5 10.2Z" />
+);
+
+export const BagIcon = stroke(
+  <>
+    <path d="M5.5 8h13l-.9 11.1a2 2 0 0 1-2 1.9H8.4a2 2 0 0 1-2-1.9L5.5 8Z" />
+    <path d="M9 10V6.5a3 3 0 0 1 6 0V10" />
+  </>
+);
+
+export const ClockIcon = stroke(
+  <>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 7.5V12l3 2" />
+  </>
+);
+
+export const FlameIcon = stroke(
+  <path d="M12 21c-3.6 0-6-2.5-6-5.8 0-2.6 1.6-4.2 2.8-5.6.3 1.2 1 2.1 1.9 2.4C10.3 8.6 11.6 5.3 14 3c.3 3 1.7 4.6 2.8 6.1A7.4 7.4 0 0 1 18 13.4C18 17.9 15.6 21 12 21Z" />
+);
+
+export const UsersIcon = stroke(
+  <>
+    <circle cx="9" cy="8.5" r="3.2" />
+    <path d="M3.5 19.5c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8" />
+    <path d="M15.5 5.6a3.2 3.2 0 0 1 0 5.8M17.6 14.9c1.6.6 2.6 2.2 2.9 4.6" />
+  </>
+);
+
+export const MenuIcon = stroke(
+  <>
+    <path d="M4 9h16" />
+    <path d="M4 15h16" />
+  </>
+);
+
+export const CloseIcon = stroke(
+  <>
+    <path d="M6 6l12 12" />
+    <path d="M18 6 6 18" />
+  </>
+);
+
+export const ArrowRightIcon = stroke(
+  <>
+    <path d="M5 12h14" />
+    <path d="m13 6 6 6-6 6" />
+  </>,
+  "1.8"
+);
+
+export function PlayIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M8 5.14v13.72c0 .77.83 1.25 1.5.86l10.6-6.86c.62-.4.62-1.32 0-1.72L9.5 4.28c-.67-.39-1.5.09-1.5.86z" />
+    </svg>
+  );
+}

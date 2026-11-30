@@ -12,37 +12,39 @@ interface Props {
   uri?: string;
   // białko na porcję (g) - plakietka w rogu zdjęcia; ukryta gdy brak danych
   protein?: number | null;
+  priority?: boolean;
 }
 
-export default function CoverImage({ title, coverImage, uri, protein }: Props) {
-  const image = (
-      <Image
-      fill
-        alt={`Zdjęcie poglądowe dla ${title}`}
-        src={coverImage?.node.sourceUrl ? mediaSrc(coverImage.node.sourceUrl) : undefined}
-        className={`shadow-small object-cover contrast-125 rounded-lg ${
-          uri ? "hover:shadow-medium transition-shadow duration-200" : ""
-        }`}
-      />
-  );
-  const badge = protein ? (
-    <span className="absolute top-2 right-2 z-10 rounded-full bg-white/90 backdrop-blur px-2.5 py-1 text-xs font-semibold text-gray-800 shadow-bottomSmall">
-      💪 {protein} g białka
-    </span>
-  ) : null;
-  return (
-    <div className={`sm:mx-0 ${!uri ? "relative flex w-full h-[100vw] sm:h-[50vw] md:h-[31vw] lg:h-[22vw]" : ""} `}>
-      {uri ? (
-        <Link className="relative flex h-[100vw] sm:h-[50vw] md:h-[31vw] lg:h-[22vw]" href={uri} aria-label={title}>
-          {image}
-          {badge}
-        </Link>
-      ) : (
-        <>
-          {image}
-          {badge}
-        </>
+// Photo frame shared by listing cards (uri set → square, links to the post)
+// and the article header (no uri → wide 16:9 hero).
+export default function CoverImage({ title, coverImage, uri, protein, priority }: Props) {
+  const src = coverImage?.node.sourceUrl ? mediaSrc(coverImage.node.sourceUrl) : null;
+  const frame = (
+    <div
+      className={`relative overflow-hidden bg-gray-100 ${
+        uri ? "aspect-square rounded-[22px] lg:rounded-[28px]" : "aspect-[16/9] rounded-[28px]"
+      }`}
+    >
+      {src && (
+        <Image
+          fill
+          priority={priority}
+          alt={`Zdjęcie poglądowe dla ${title}`}
+          src={src}
+          sizes={uri ? "(max-width: 768px) 50vw, 380px" : "(max-width: 1200px) 100vw, 1200px"}
+          className="object-cover transition-transform duration-[900ms] ease-apple group-hover:scale-[1.04]"
+        />
       )}
+      {protein ? (
+        <span className="chip-glass absolute top-3 left-3 z-10">{protein} g białka</span>
+      ) : null}
     </div>
+  );
+  return uri ? (
+    <Link href={uri} aria-label={title} tabIndex={-1} className="block">
+      {frame}
+    </Link>
+  ) : (
+    frame
   );
 }

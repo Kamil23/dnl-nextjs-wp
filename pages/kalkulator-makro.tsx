@@ -5,7 +5,8 @@ import Container from '../components/container'
 import Layout from '../components/layout'
 import NewsletterSignup from '../components/newsletter-signup'
 import CalculatorLinks from '../components/calculator-links'
-import PostTitle from '../components/post-title'
+import BodyForm from '../components/body-form'
+import { BigStat, EmptyResult, ResultCard, ResultRow, Segmented, ToolFaq, ToolHeader, ToolLayout } from '../components/tool-ui'
 import { MENU_EDGES } from '../lib/menu'
 import { SITE_TITLE, SITE_URL } from '../lib/constants'
 import {
@@ -27,6 +28,9 @@ const GOALS: { key: MacroGoal; label: string; factor: number }[] = [
   { key: 'utrzymanie', label: 'Utrzymanie wagi', factor: 1 },
   { key: 'masa', label: 'Budowa masy', factor: 1.1 },
 ]
+
+// Short labels for the segmented control (full labels stay in GOALS)
+const GOAL_SHORT: Record<MacroGoal, string> = { redukcja: 'Redukcja', utrzymanie: 'Utrzymanie', masa: 'Masa' }
 
 const FAQ = [
   {
@@ -72,14 +76,11 @@ export default function MacroCalculator() {
   const kcal = cpm ? Math.round(cpm * goal.factor) : null
   const macros = kcal && valid ? macroSplit(kcal, goalKey, w) : null
 
-  const inputCls =
-    'border border-gray-300 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-gray-400'
-
   const MACRO_ROWS = macros
     ? [
-        { label: 'Białko', grams: macros.protein, kcal: macros.protein * 4, color: 'text-emerald-600' },
-        { label: 'Tłuszcze', grams: macros.fat, kcal: macros.fat * 9, color: 'text-amber-600' },
-        { label: 'Węglowodany', grams: macros.carbs, kcal: macros.carbs * 4, color: 'text-sky-600' },
+        { label: 'Białko', grams: macros.protein, kcal: macros.protein * 4, bar: 'bg-brand-500' },
+        { label: 'Tłuszcze', grams: macros.fat, kcal: macros.fat * 9, bar: 'bg-rose-400' },
+        { label: 'Węglowodany', grams: macros.carbs, kcal: macros.carbs * 4, bar: 'bg-brand-200' },
       ]
     : []
 
@@ -100,95 +101,57 @@ export default function MacroCalculator() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       </Head>
       <Container>
-        <article className="max-w-xl mx-auto mb-24">
-          <PostTitle>Kalkulator makroskładników</PostTitle>
-          <p className="text-gray-600 mb-8">
-            Ustal, ile białka, tłuszczu i węglowodanów jeść dziennie pod swój cel.
-            Kalkulator liczy zapotrzebowanie kaloryczne i rozkłada je na makro.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-            <label className="block">
-              <span className="text-sm text-gray-700">Płeć</span>
-              <select value={sex} onChange={(e) => setSex(e.target.value as Sex)} className={inputCls}>
-                <option value="k">Kobieta</option>
-                <option value="m">Mężczyzna</option>
-              </select>
-            </label>
-            <label className="block">
-              <span className="text-sm text-gray-700">Wiek (lata)</span>
-              <input inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value)} className={inputCls} placeholder="np. 30" />
-            </label>
-            <label className="block">
-              <span className="text-sm text-gray-700">Waga (kg)</span>
-              <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} className={inputCls} placeholder="np. 65" />
-            </label>
-            <label className="block">
-              <span className="text-sm text-gray-700">Wzrost (cm)</span>
-              <input inputMode="decimal" value={height} onChange={(e) => setHeight(e.target.value)} className={inputCls} placeholder="np. 170" />
-            </label>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-            <label className="block">
-              <span className="text-sm text-gray-700">Aktywność fizyczna</span>
-              <select value={activity} onChange={(e) => setActivity(parseInt(e.target.value, 10))} className={inputCls}>
-                {ACTIVITY_LEVELS.map((lvl, i) => (
-                  <option key={i} value={i}>{lvl.label}</option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className="text-sm text-gray-700">Cel</span>
-              <select value={goalKey} onChange={(e) => setGoalKey(e.target.value as MacroGoal)} className={inputCls}>
-                {GOALS.map((g) => (
-                  <option key={g.key} value={g.key}>{g.label}</option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          {macros && kcal ? (
-            <div className="rounded-xl border border-gray-200 shadow-small p-6">
-              <div className="text-center mb-6">
-                <div className="text-sm text-gray-500">Cel kaloryczny</div>
-                <div className="text-3xl font-bold">{kcal} kcal / dzień</div>
-              </div>
-              <div className="space-y-3">
-                {MACRO_ROWS.map((m) => (
-                  <div key={m.label} className="flex items-center justify-between rounded-lg bg-gray-50 px-4 py-3">
-                    <div className={`font-semibold ${m.color}`}>{m.label}</div>
-                    <div className="text-right">
-                      <div className="text-xl font-bold">{m.grams} g</div>
-                      <div className="text-xs text-gray-400">{Math.round(m.kcal)} kcal</div>
+        <article>
+          <ToolHeader
+            eyebrow="Kalkulator"
+            title="Kalkulator makroskładników"
+            lead="Ustal, ile białka, tłuszczu i węglowodanów jeść dziennie pod swój cel. Kalkulator liczy zapotrzebowanie kaloryczne i rozkłada je na makro."
+          />
+          <ToolLayout
+            form={
+              <BodyForm
+                sex={sex} setSex={setSex} age={age} setAge={setAge} weight={weight} setWeight={setWeight}
+                height={height} setHeight={setHeight} activity={activity} setActivity={setActivity}
+              >
+                <Segmented<MacroGoal>
+                  label="Cel"
+                  value={goalKey}
+                  onChange={setGoalKey}
+                  options={GOALS.map((g) => ({ value: g.key, label: GOAL_SHORT[g.key] }))}
+                />
+              </BodyForm>
+            }
+            result={
+              macros && kcal ? (
+                <>
+                  <ResultCard>
+                    <BigStat label={`Cel kaloryczny · ${GOALS.find((g) => g.key === goalKey)!.label.toLowerCase()}`} value={kcal} unit="kcal / dzień" />
+                    {/* energy split bar, same colours as the recipe page */}
+                    <div className="mt-6 flex h-2 w-full gap-[3px]" aria-hidden>
+                      {MACRO_ROWS.map((m) => (
+                        <span key={m.label} className={`${m.bar} h-full rounded-full`} style={{ width: `${(m.kcal / kcal) * 100}%` }} />
+                      ))}
                     </div>
+                    <div className="mt-3 divide-y divide-gray-100">
+                      {MACRO_ROWS.map((m) => (
+                        <ResultRow key={m.label} accent={m.bar} title={m.label} value={m.grams} unit="g" valueSub={`${Math.round(m.kcal)} kcal`} />
+                      ))}
+                    </div>
+                    <p className="mt-6 text-[15px] text-gray-500">
+                      Szukasz przepisów pod te makro?{' '}
+                      <Link href="/kolekcje/wysokie-bialko/" className="link-more">Wysokobiałkowe przepisy</Link>
+                    </p>
+                  </ResultCard>
+                  <div className="mt-4">
+                    <NewsletterSignup source="kalkulator" />
                   </div>
-                ))}
-              </div>
-              <p className="text-sm text-gray-500 mt-5 text-center">
-                Szukasz przepisów pod te makro?{' '}
-                <Link href="/kolekcje/wysokie-bialko/" className="underline">Wysokobiałkowe przepisy</Link>.
-              </p>
-              <div className="mt-5">
-                <NewsletterSignup source="kalkulator" />
-              </div>
-            </div>
-          ) : (
-            <p className="text-sm text-gray-400 text-center">
-              Uzupełnij dane, a wynik pojawi się automatycznie.
-            </p>
-          )}
-
-          <h2 className="font-bold text-lg mt-14 mb-4">Częste pytania</h2>
-          <div className="space-y-6">
-            {FAQ.map((f) => (
-              <div key={f.q}>
-                <h3 className="font-bold mb-1">{f.q}</h3>
-                <p className="text-gray-600">{f.a}</p>
-              </div>
-            ))}
-          </div>
-
+                </>
+              ) : (
+                <EmptyResult>Uzupełnij dane, a wynik pojawi się automatycznie.</EmptyResult>
+              )
+            }
+          />
+          <ToolFaq items={FAQ} />
           <CalculatorLinks current="kalkulator-makro" />
         </article>
       </Container>

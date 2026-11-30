@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { GetStaticProps } from 'next'
 import Container from '../../components/container'
 import Layout from '../../components/layout'
-import PostTitle from '../../components/post-title'
+import Image from 'next/image'
+import SectionHeader from '../../components/home/section-header'
 import MoreStories from '../../components/more-stories'
 import { listTopRatedRecipes, toListingEdge } from '../../lib/queries'
 import { MENU_EDGES } from '../../lib/menu'
@@ -64,43 +65,43 @@ export default function AuthorPage({ posts }: { posts: any[] }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON_SCHEMA) }} />
       </Head>
       <Container>
-        <article className="max-w-2xl mx-auto mb-24">
-          <div className="flex items-center gap-5 mb-8">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={AUTHOR_AVATAR_URL}
-              alt={AUTHOR_NAME}
-              className="w-24 h-24 rounded-full object-cover shadow-small"
-            />
+        <article>
+          <div className="pt-10 md:pt-16 grid md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-10 md:gap-14 lg:gap-20 items-center">
+            <div className="relative aspect-[4/5] max-w-sm md:max-w-none w-full overflow-hidden rounded-[32px] bg-gray-100 animate-scale-in">
+              <Image src={AUTHOR_AVATAR_URL} alt={AUTHOR_NAME} fill priority sizes="(max-width: 768px) 384px, 480px" className="object-cover" />
+            </div>
             <div>
-              <PostTitle>{AUTHOR_NAME}</PostTitle>
-              <p className="text-gray-400 -mt-2">za {SITE_TITLE.toLowerCase()}</p>
+              <p className="eyebrow mb-3">Autorka</p>
+              <h1 className="text-[40px] sm:text-[52px] lg:text-[60px] font-semibold leading-[1.04] tracking-[-0.04em]">{AUTHOR_NAME}</h1>
+              <p className="mt-2 text-[17px] text-gray-500">za {SITE_TITLE.toLowerCase()}</p>
+              <div className="mt-8 space-y-4">
+                {BIO.map((p) => (
+                  <p key={p.slice(0, 24)} className="text-[17px] md:text-[19px] leading-relaxed text-gray-600">
+                    {p}
+                  </p>
+                ))}
+              </div>
+              <div className="mt-9 flex flex-wrap items-center gap-3">
+                <a href={SOCIAL_TIKTOK_URL} target="_blank" rel="noreferrer" className="btn btn-dark btn-lg">
+                  TikTok
+                </a>
+                <a href={SOCIAL_INSTAGRAM_URL} target="_blank" rel="noreferrer" className="btn btn-secondary btn-lg">
+                  Instagram
+                </a>
+                <Link href="/kategoria/przepisy/" className="link-more ml-2">
+                  Wszystkie przepisy
+                </Link>
+              </div>
             </div>
           </div>
 
-          {BIO.map((p) => (
-            <p key={p.slice(0, 24)} className="text-gray-600 mb-4">
-              {p}
-            </p>
-          ))}
-
-          <div className="flex gap-4 my-8">
-            <a href={SOCIAL_INSTAGRAM_URL} target="_blank" rel="noreferrer" className="underline underline-offset-2 text-gray-700 hover:text-gray-900">
-              Instagram
-            </a>
-            <a href={SOCIAL_TIKTOK_URL} target="_blank" rel="noreferrer" className="underline underline-offset-2 text-gray-700 hover:text-gray-900">
-              TikTok
-            </a>
-            <Link href="/kategoria/przepisy/" className="underline underline-offset-2 text-gray-700 hover:text-gray-900">
-              Wszystkie przepisy
-            </Link>
-          </div>
-
           {posts.length > 0 && (
-            <>
-              <h2 className="text-xl font-bold tracking-tight mt-12 mb-5">Najlepiej oceniane przepisy</h2>
-              <MoreStories posts={posts.slice(0, 4)} />
-            </>
+            <section className="mt-24 md:mt-32">
+              <SectionHeader title="Najlepiej oceniane przepisy" moreHref="/przepisy/" moreLabel="Wszystkie przepisy" />
+              <div className="mt-10">
+                <MoreStories posts={posts.slice(0, 6)} />
+              </div>
+            </section>
           )}
         </article>
       </Container>

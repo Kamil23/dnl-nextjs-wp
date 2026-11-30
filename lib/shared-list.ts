@@ -3,7 +3,7 @@
 // broadcast to everyone in the session (here over SSE instead of a
 // separate websocket server).
 
-import type { ListOp, ShoppingItem } from "./shopping-list-ops";
+import type { ShoppingItem } from "./shopping-list-ops";
 
 const SHARED_ID_KEY = "dnl-shared-list-id";
 const CLIENT_ID_KEY = "dnl-client-id";
@@ -109,8 +109,6 @@ export async function createSharedList(
   return { id, name: name ?? null };
 }
 
-// Fire-and-forget by design: the UI already updated optimistically and the
-// SSE echo will reconcile any divergence.
 // Resolves null ONLY on a definite 404 - network/server errors throw, so
 // callers can tell "the list is gone" from "the connection hiccuped"
 export async function fetchSharedList(
@@ -121,17 +119,6 @@ export async function fetchSharedList(
   if (!res.ok) throw new Error("fetch failed");
   const { data, name, createdAt } = await res.json();
   return { data, name: name ?? null, createdAt: createdAt ?? null };
-}
-
-export function sendOp(id: string, op: ListOp): Promise<void> {
-  return fetch(`/api/lista/${id}/`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(op),
-  }).then(
-    () => undefined,
-    () => undefined
-  );
 }
 
 export function sendTyping(id: string, typing: boolean) {
@@ -150,9 +137,11 @@ export function subscribeSharedList(
     onPresence?: (count: number) => void;
     onTyping?: (payload: { clientId: string; typing: boolean }) => void;
     onGone?: () => void;
+    onOpen?: () => void;
   }
 ): () => void {
   const es = new EventSource(`/api/lista/${id}/events/`);
+  es.addEventListener("open", () => handlers.onOpen?.());
   const on = (event: string, fn: (data: any) => void) => {
     es.addEventListener(event, (e) => {
       try {

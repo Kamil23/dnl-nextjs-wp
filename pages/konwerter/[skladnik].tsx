@@ -4,7 +4,7 @@ import { GetStaticPaths, GetStaticProps } from 'next'
 import Container from '../../components/container'
 import Layout from '../../components/layout'
 import NewsletterSignup from '../../components/newsletter-signup'
-import PostTitle from '../../components/post-title'
+import { TABLE, ToolFaq, ToolHeader, ToolSection } from '../../components/tool-ui'
 import { MENU_EDGES } from '../../lib/menu'
 import { SITE_TITLE, SITE_URL } from '../../lib/constants'
 import {
@@ -113,100 +113,119 @@ export default function IngredientConverter({ ing, similar }: { ing: Ingredient;
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       </Head>
       <Container>
-        <article className="max-w-2xl mx-auto mb-24">
-          <nav className="text-sm text-gray-400 mb-6">
-            <Link href="/konwerter/" className="hover:text-gray-600">Konwerter miar</Link>
-            <span className="mx-2">/</span>
-            <span className="text-gray-600">{ing.name}</span>
-          </nav>
+        <article>
+          <ToolHeader
+            eyebrow="Konwerter miar"
+            title={
+              ing.grams.szklanka != null
+                ? `Szklanka ${ing.nameGen} – ile to gramów?`
+                : `${ing.name} – ile gramów?`
+            }
+            lead={
+              ing.grams.szklanka != null
+                ? `Szklanka ${ing.nameGen} to ${ing.grams.szklanka} g. Poniżej pełna tabela przeliczników: szklanki, łyżki i łyżeczki na gramy - oraz gramy na miary, gdy przepis pisze „${ing.grams.szklanka} g”, a Ty chcesz odmierzyć bez wagi.`
+                : `${ing.name} odmierzasz w małych ilościach: płaska łyżka to ${ing.grams.lyzka} g, a łyżeczka ${ing.grams.lyzeczka} g. W tabeli poniżej też kierunek odwrotny - gramy na miary.`
+            }
+          >
+            <nav aria-label="Okruszki" className="mb-6 flex flex-wrap items-center gap-x-1.5 text-[12px] text-gray-500">
+              <Link href="/konwerter/" className="hover:text-gray-900 transition-colors">Konwerter miar</Link>
+              <span aria-hidden>›</span>
+              <span className="text-gray-900">{ing.name}</span>
+            </nav>
+          </ToolHeader>
 
-          <PostTitle>
-            {ing.grams.szklanka != null
-              ? `Szklanka ${ing.nameGen} – ile to gramów?`
-              : `${ing.name} – ile gramów?`}
-          </PostTitle>
-          <p className="text-gray-600 mb-8">
-            {ing.grams.szklanka != null
-              ? `Szklanka ${ing.nameGen} to ${ing.grams.szklanka} g. Poniżej pełna tabela przeliczników: szklanki, łyżki i łyżeczki na gramy - oraz gramy na miary, gdy przepis pisze „${ing.grams.szklanka} g”, a Ty chcesz odmierzyć bez wagi.`
-              : `${ing.name} odmierzasz w małych ilościach: płaska łyżka to ${ing.grams.lyzka} g, a łyżeczka ${ing.grams.lyzeczka} g. W tabeli poniżej też kierunek odwrotny - gramy na miary.`}
-          </p>
-
-          <div className="rounded-xl border border-gray-200 shadow-small overflow-hidden mb-10">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-left text-gray-500">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Miara (płaska)</th>
-                  <th className="px-4 py-3 font-medium text-right">Gramy</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {applicable.map((m) => (
-                  <tr key={m}>
-                    <td className="px-4 py-3 capitalize">{MEASURES[m].label}</td>
-                    <td className="px-4 py-3 text-right font-bold">{formatGrams(ing.grams[m]!)} g</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <h2 className="font-bold text-lg mb-4">{ing.nameGen.charAt(0).toUpperCase() + ing.nameGen.slice(1)} - gramy na miary</h2>
-          <div className="rounded-xl border border-gray-200 shadow-small overflow-hidden mb-12">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-left text-gray-500">
-                <tr>
-                  <th className="px-4 py-3 font-medium">Ilość</th>
-                  {applicable.map((m) => (
-                    <th key={m} className="px-4 py-3 font-medium text-right capitalize">
-                      {MEASURES[m].label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {reverseRows.map((g) => (
-                  <tr key={g}>
-                    <td className="px-4 py-3 font-bold">{g} g</td>
-                    {applicable.map((m) => {
-                      const v = gramsToMeasure(ing, m, g)!
-                      return (
-                        <td key={m} className="px-4 py-3 text-right text-gray-600">
-                          ~{formatMeasureValue(v)} {measureForm(m, v)}
-                        </td>
-                      )
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <h2 className="font-bold text-lg mb-4">Częste pytania</h2>
-          <div className="space-y-6 mb-12">
-            {faqAll.map((f) => (
-              <div key={f.q}>
-                <h3 className="font-bold mb-1">{f.q}</h3>
-                <p className="text-gray-600">{f.a}</p>
+          {/* Quick answer: one big number per measure, the thing people search for */}
+          <div className={`mt-10 md:mt-14 grid gap-2 sm:gap-3 ${applicable.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+            {applicable.map((m, i) => (
+              <div key={m} className={i === 0 ? 'rounded-[22px] sm:rounded-[28px] bg-gray-900 p-4 sm:p-7 text-white' : 'surface !rounded-[22px] sm:!rounded-[28px] p-4 sm:p-7'}>
+                <p className={`text-[12px] sm:text-[13px] font-medium ${i === 0 ? 'text-gray-400' : 'text-gray-500'}`}>
+                  1 {MEASURES[m].label} <span className="hidden sm:inline opacity-70">({MEASURES[m].ml} ml, płaska)</span>
+                </p>
+                <p className="mt-1 text-[30px] sm:text-[52px] font-semibold leading-none tracking-[-0.04em] tabular-nums">
+                  {formatGrams(ing.grams[m]!)}
+                  <span className={`ml-1.5 text-[17px] font-medium tracking-normal ${i === 0 ? 'text-gray-400' : 'text-gray-500'}`}>g</span>
+                </p>
               </div>
             ))}
           </div>
 
-          <NewsletterSignup source="konwerter" />
+          <ToolSection title="Miary na gramy">
+            <div className={TABLE.wrap}>
+              <table className={TABLE.table}>
+                <thead className={TABLE.head}>
+                  <tr>
+                    <th className={TABLE.th}>Miara (płaska)</th>
+                    <th className={`${TABLE.th} text-right`}>Gramy</th>
+                  </tr>
+                </thead>
+                <tbody className={TABLE.body}>
+                  {applicable.map((m) => (
+                    <tr key={m}>
+                      <td className={`${TABLE.td} capitalize`}>{MEASURES[m].label}</td>
+                      <td className={`${TABLE.td} text-right font-semibold tabular-nums`}>{formatGrams(ing.grams[m]!)} g</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </ToolSection>
 
-          <div className="mt-14 border-t border-gray-100 pt-8">
-            <p className="text-sm text-gray-500 mb-3">
-              Inne składniki ({GROUP_LABELS[ing.group].toLowerCase()}):
-            </p>
-            <ul className="flex flex-wrap gap-x-5 gap-y-2">
-              {similar.map((s) => (
-                <li key={s.slug}>
-                  <Link href={`/konwerter/${s.slug}/`} className="text-sm text-gray-700 hover:text-gray-900 hover:underline underline-offset-2">
-                    {s.name}
+          <ToolSection title={`${ing.nameGen.charAt(0).toUpperCase() + ing.nameGen.slice(1)} - gramy na miary`}>
+            <div className={TABLE.wrap}>
+              <div className="overflow-x-auto">
+                <table className={TABLE.table}>
+                  <thead className={TABLE.head}>
+                    <tr>
+                      <th className={TABLE.th}>Ilość</th>
+                      {applicable.map((m) => (
+                        <th key={m} className={`${TABLE.th} text-right capitalize`}>
+                          {MEASURES[m].label}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className={TABLE.body}>
+                    {reverseRows.map((g) => (
+                      <tr key={g}>
+                        <td className={`${TABLE.td} font-semibold tabular-nums whitespace-nowrap`}>{g} g</td>
+                        {applicable.map((m) => {
+                          const v = gramsToMeasure(ing, m, g)!
+                          return (
+                            <td key={m} className={`${TABLE.td} text-right text-gray-600 tabular-nums whitespace-nowrap`}>
+                              ~{formatMeasureValue(v)} {measureForm(m, v)}
+                            </td>
+                          )
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </ToolSection>
+
+          <ToolFaq items={faqAll} />
+
+          <div className="mt-16 max-w-3xl">
+            <NewsletterSignup source="konwerter" />
+          </div>
+
+          <ToolSection title={`Inne składniki: ${GROUP_LABELS[ing.group].toLowerCase()}`}>
+            <ul className="flex flex-wrap gap-2">
+              {similar.map((sim) => (
+                <li key={sim.slug}>
+                  <Link href={`/konwerter/${sim.slug}/`} className="chip bg-gray-50 text-gray-800 hover:bg-gray-100">
+                    {sim.name}
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href="/konwerter/" className="chip text-brand-700 hover:bg-brand-50">
+                  Wszystkie składniki ›
+                </Link>
+              </li>
             </ul>
-          </div>
+          </ToolSection>
         </article>
       </Container>
     </Layout>

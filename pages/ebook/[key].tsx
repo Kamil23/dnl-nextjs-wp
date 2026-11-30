@@ -49,7 +49,7 @@ export default function Ebook({ magnetKey, title, recipes }: { magnetKey: string
       {/* Okładka */}
       <section className="min-h-[80vh] flex flex-col items-center justify-center text-center">
         <p className="text-5xl mb-6">{magnetKey === "slodkie" ? "🍰" : "🍕"}</p>
-        <h1 className="text-4xl font-bold tracking-tight mb-3">{title}</h1>
+        <h1 className="text-4xl font-semibold tracking-tight mb-3">{title}</h1>
         <p className="text-gray-500 mb-10">10 sprawdzonych przepisów z bloga {SITE_TITLE}</p>
         <p className="text-sm text-gray-400">
           Roksana Cieplicka · dietanaluzie.pl · przepisy z TikToka w wersji do gotowania
@@ -58,10 +58,10 @@ export default function Ebook({ magnetKey, title, recipes }: { magnetKey: string
 
       {recipes.map((r, i) => (
         <section key={r.uri} className="recipe-page pt-8">
-          <p className="text-xs tracking-widest text-amber-600 font-mono mb-2">
+          <p className="text-xs tracking-widest text-brand-700 font-mono mb-2">
             PRZEPIS {i + 1} / {recipes.length}
           </p>
-          <h2 className="text-2xl font-bold tracking-tight mb-2">{r.title}</h2>
+          <h2 className="text-2xl font-semibold tracking-tight mb-2">{r.title}</h2>
           <p className="text-sm text-gray-500 mb-4">
             {[
               r.kcal ? `🔥 ${r.kcal} kcal/porcję` : null,
