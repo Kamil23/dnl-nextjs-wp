@@ -81,7 +81,7 @@ export default function RecipeHero({ recipe }) {
   const hasMacros = recipe.protein || recipe.fat || recipe.carbs;
 
   return (
-    <section className="grid md:grid-cols-[1.05fr_1fr] gap-8 md:gap-12 lg:gap-16 items-center">
+    <section className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[1.05fr_1fr] gap-8 md:gap-12 lg:gap-16 items-center">
       {recipe.heroImage && (
         <div className={`relative -mx-5 sm:mx-0 aspect-[4/4.2] sm:aspect-square md:aspect-[4/5] lg:aspect-square sm:rounded-[28px] md:rounded-[32px] overflow-hidden bg-gray-100 ${enter ? "animate-scale-in" : ""}`}>
           {/* Self-hosted /uploads/* media: absolute in prod (Caddy serves it,

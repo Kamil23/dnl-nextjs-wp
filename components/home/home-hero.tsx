@@ -44,7 +44,9 @@ export default function HomeHero({
 
   return (
     <section className="shell pt-10 md:pt-16 lg:pt-20">
-      <div className="grid lg:grid-cols-[1fr_1.05fr] gap-12 lg:gap-16 items-center">
+      {/* minmax(0,1fr): the single phone column may never grow past the screen
+          (an unbreakable tagline used to push the whole hero 6 px to the right) */}
+      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[1fr_1.05fr] gap-12 lg:gap-16 items-center">
         <div className={`text-center lg:text-left ${enter ? "animate-fade-up" : ""}`}>
           <Link href="/autor/roksana/" className="group inline-flex items-center gap-3">
             <span className="relative w-10 h-10 shrink-0">
@@ -65,7 +67,7 @@ export default function HomeHero({
             </span>
           </Link>
 
-          <h1 className="mt-8 text-[44px] sm:text-[60px] lg:text-[68px] font-semibold leading-[1.02] tracking-[-0.042em]">
+          <h1 className="mt-8 text-[clamp(34px,10.6vw,44px)] sm:text-[60px] lg:text-[68px] font-semibold leading-[1.02] tracking-[-0.042em]">
             {/* explicit space: the spans are blocks visually, but the H1's text
                 must read "Dieta na luzie. Jak jeść…", not "luzie.Jak" */}
             <span className="block text-gray-900">{`${SITE_TITLE}.`}</span>{" "}

@@ -89,7 +89,7 @@ export default function Content({
 
               <section
                 id="przepis"
-                className="mt-16 md:mt-24 grid lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] gap-10 lg:gap-14 items-start scroll-mt-20"
+                className="mt-16 md:mt-24 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] gap-10 lg:gap-14 items-start scroll-mt-20"
               >
                 <div className="lg:sticky lg:top-20">
                   <IngredientsCard recipe={recipe} substitutions={substitutions ?? []} />

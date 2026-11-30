@@ -100,7 +100,7 @@ export default function Intro({ menu }) {
         }`}
         onMouseLeave={scheduleClose}
       >
-        <nav className="shell flex h-[52px] items-center justify-between gap-6" aria-label="Główna nawigacja">
+        <nav className="shell flex h-[52px] items-center justify-between gap-3 sm:gap-6" aria-label="Główna nawigacja">
           <Link
             href="/"
             className="shrink-0 text-[19px] font-semibold tracking-[-0.03em] text-gray-900"

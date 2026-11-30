@@ -34,7 +34,7 @@ export function ToolHeader({
 // Form on the left, result on the right (sticky while typing) from lg up
 export function ToolLayout({ form, result }: { form: ReactNode; result: ReactNode }) {
   return (
-    <div className="mt-10 md:mt-14 grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-5 lg:gap-8 items-start">
+    <div className="mt-10 md:mt-14 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-5 lg:gap-8 items-start">
       <div className="surface p-5 sm:p-7 md:p-8">{form}</div>
       <div className="lg:sticky lg:top-20" aria-live="polite">
         {result}
