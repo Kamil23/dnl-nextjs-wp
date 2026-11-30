@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { useState } from "react";
+import { isBackNav } from "../../lib/back-nav";
 import Link from "next/link";
 import { mediaSrc } from "../../lib/seo";
 import SaveRecipeButton from "../save-recipe-button";
@@ -64,6 +66,7 @@ function MacroBar({ protein, fat, carbs }: { protein: number; fat: number; carbs
 // rating line, and a spec strip of large numbers (time, kcal, protein,
 // servings) separated by hairlines, then the macro bar and the actions.
 export default function RecipeHero({ recipe }) {
+  const [enter] = useState(() => !isBackNav());
   const servings = recipe.servings ?? null;
   const specs = [
     recipe.totalTimeMin && { value: String(recipe.totalTimeMin), unit: "min", label: "czas" },
@@ -80,7 +83,7 @@ export default function RecipeHero({ recipe }) {
   return (
     <section className="grid md:grid-cols-[1.05fr_1fr] gap-8 md:gap-12 lg:gap-16 items-center">
       {recipe.heroImage && (
-        <div className="relative -mx-5 sm:mx-0 aspect-[4/4.2] sm:aspect-square md:aspect-[4/5] lg:aspect-square sm:rounded-[28px] md:rounded-[32px] overflow-hidden bg-gray-100 animate-scale-in">
+        <div className={`relative -mx-5 sm:mx-0 aspect-[4/4.2] sm:aspect-square md:aspect-[4/5] lg:aspect-square sm:rounded-[28px] md:rounded-[32px] overflow-hidden bg-gray-100 ${enter ? "animate-scale-in" : ""}`}>
           {/* Self-hosted /uploads/* media: absolute in prod (Caddy serves it,
               the optimizer can't self-fetch a relative path), relative in dev.
               See mediaSrc(). */}

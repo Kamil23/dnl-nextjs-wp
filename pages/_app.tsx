@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react'
 import CookieConsent, { readConsent, type Consent } from '../components/cookie-consent'
 import { GA_MEASUREMENT_ID } from '../lib/constants'
 import { startListSync } from '../lib/shopping-list'
+// side effect: registers the popstate listener before Next's router handles it
+import '../lib/back-nav'
 import '../styles/index.css'
 
 // GA loads only in production builds AND only after the visitor consented in

@@ -16,6 +16,9 @@ module.exports = {
   output: 'standalone',
   // WordPress permalinks end with a slash - keep identical URLs after migration
   trailingSlash: true,
+  // Back from a recipe lands where you were (like native Safari), and since
+  // back-navigation skips entrance animations the page shows as it was left
+  experimental: { scrollRestoration: true },
   async rewrites() {
     // IndexNow: plik klucza MUSI leżeć w rootcie domeny - jego katalog wyznacza
     // zakres URL-i, które można zgłaszać (klucz pod /api/ pozwalałby zgłaszać

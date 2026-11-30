@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { isBackNav } from "../../lib/back-nav";
 import { AUTHOR_AVATAR_URL, SITE_TITLE, SITE_DESCRIPTION } from "../../lib/constants";
 import { mediaSrc } from "../../lib/seo";
 import SearchHero from "./search-hero";
@@ -34,6 +35,9 @@ export default function HomeHero({
   recipeCount: number;
   onSearchActive: (active: boolean) => void;
 }) {
+  // Coming back from a recipe: the hero is already "there", don't animate it in
+  const [enter] = useState(() => !isBackNav());
+
   // Three tiles, each cycling through its own slice of photos; the newest
   // recipe opens the big tile
   const groups = [0, 1, 2].map((g) => shots.filter((_, i) => i % 3 === g)).filter((g) => g.length > 0);
@@ -41,7 +45,7 @@ export default function HomeHero({
   return (
     <section className="shell pt-10 md:pt-16 lg:pt-20">
       <div className="grid lg:grid-cols-[1fr_1.05fr] gap-12 lg:gap-16 items-center">
-        <div className="animate-fade-up">
+        <div className={`text-center lg:text-left ${enter ? "animate-fade-up" : ""}`}>
           <Link href="/autor/roksana/" className="group inline-flex items-center gap-3">
             <span className="relative w-10 h-10 shrink-0">
               <Image
@@ -54,10 +58,10 @@ export default function HomeHero({
               />
             </span>
             <span className="text-[14px] leading-tight">
-              <span className="block font-semibold text-gray-900 group-hover:text-brand-700 transition-colors">
+              <span className="block text-left font-semibold text-gray-900 group-hover:text-brand-700 transition-colors">
                 Roksana Cieplicka
               </span>
-              <span className="block text-gray-500">autorka przepisów · @roksanacieplicka</span>
+              <span className="block text-gray-500 text-left">autorka przepisów · @roksanacieplicka</span>
             </span>
           </Link>
 
@@ -68,13 +72,13 @@ export default function HomeHero({
             <span className="block text-gray-400">{keepLastWords(SITE_DESCRIPTION, 3)}</span>
           </h1>
 
-          <p className="mt-6 max-w-[30rem] text-[17px] md:text-[19px] leading-relaxed text-gray-600">
+          <p className="mt-6 max-w-[30rem] mx-auto lg:mx-0 text-[17px] md:text-[19px] leading-relaxed text-gray-600">
             {recipeCountLabel(recipeCount)} przepisów z mojej kuchni, każdy z kaloriami i makro na porcję.
             Bez liczenia na siłę.
           </p>
 
-          <div className="relative z-20 mt-9 max-w-[34rem]">
-            <SearchHero onActiveChange={onSearchActive} resultsTarget="hero-search-results" align="left" />
+          <div className="relative z-20 mt-9 max-w-[34rem] mx-auto lg:mx-0">
+            <SearchHero onActiveChange={onSearchActive} resultsTarget="hero-search-results" />
           </div>
 
           <p className="mt-4 text-[14px] text-gray-500">
@@ -94,7 +98,7 @@ export default function HomeHero({
         </div>
 
         {groups.length === 3 && (
-          <div className="grid grid-cols-2 grid-rows-2 gap-3 md:gap-4 h-[380px] sm:h-[480px] lg:h-[580px] animate-fade-in">
+          <div className={`grid grid-cols-2 grid-rows-2 gap-3 md:gap-4 h-[380px] sm:h-[480px] lg:h-[580px] ${enter ? "animate-fade-in" : ""}`}>
             <CrossfadeTile shots={groups[0]} offset={0} className="row-span-2" priority sizes="(max-width: 1024px) 50vw, 330px" />
             <CrossfadeTile shots={groups[1]} offset={1600} priority sizes="(max-width: 1024px) 50vw, 330px" />
             <CrossfadeTile shots={groups[2]} offset={3200} priority sizes="(max-width: 1024px) 50vw, 330px" />
@@ -190,6 +194,8 @@ function CrossfadeTile({
       <span
         key={current.uri}
         className="absolute left-3 right-3 bottom-3 md:left-4 md:bottom-4 text-[13px] md:text-[14px] font-semibold leading-snug text-white animate-fade-in line-clamp-2"
+        // the photo cross-fades over 1.4 s: show the new caption halfway through
+        style={{ animationDelay: active ? "700ms" : "0ms" }}
       >
         {current.title}
       </span>
