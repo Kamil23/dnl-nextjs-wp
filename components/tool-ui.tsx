@@ -332,11 +332,11 @@ export function EmptyResult({ children }: { children: ReactNode }) {
 
 export const TABLE = {
   wrap: "surface overflow-hidden",
-  table: "w-full text-[15px]",
+  table: "w-full text-[14px] sm:text-[15px]",
   head: "text-left text-[13px] text-gray-500",
-  th: "px-5 py-3.5 font-medium",
+  th: "px-3 sm:px-5 py-3.5 font-medium",
   body: "divide-y divide-gray-200/70",
-  td: "px-5 py-3.5",
+  td: "px-3 sm:px-5 py-3.5",
 };
 
 // Same accordion as the shopping-list FAQ. Answers stay in the DOM, so

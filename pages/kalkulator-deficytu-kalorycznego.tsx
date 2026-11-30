@@ -1,4 +1,5 @@
 import Head from 'next/head'
+import { DEFAULT_OG_IMAGE } from '../lib/og'
 import Link from 'next/link'
 import { useState } from 'react'
 import Container from '../components/container'
@@ -81,6 +82,10 @@ export default function DeficitCalculator() {
         <meta property="og:title" content={`Kalkulator deficytu kalorycznego - ${SITE_TITLE}`} />
         <meta property="og:url" content={`${SITE_URL}/kalkulator-deficytu-kalorycznego/`} />
         <meta property="og:site_name" content={SITE_TITLE} />
+        <meta property="og:image" content={DEFAULT_OG_IMAGE.url} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       </Head>
       <Container>

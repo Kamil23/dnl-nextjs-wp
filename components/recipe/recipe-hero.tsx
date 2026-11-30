@@ -80,7 +80,7 @@ export default function RecipeHero({ recipe }) {
   return (
     <section className="grid md:grid-cols-[1.05fr_1fr] gap-8 md:gap-12 lg:gap-16 items-center">
       {recipe.heroImage && (
-        <div className="relative aspect-square md:aspect-[4/5] lg:aspect-square rounded-[28px] md:rounded-[32px] overflow-hidden bg-gray-100 animate-scale-in">
+        <div className="relative -mx-5 sm:mx-0 aspect-[4/4.2] sm:aspect-square md:aspect-[4/5] lg:aspect-square sm:rounded-[28px] md:rounded-[32px] overflow-hidden bg-gray-100 animate-scale-in">
           {/* Self-hosted /uploads/* media: absolute in prod (Caddy serves it,
               the optimizer can't self-fetch a relative path), relative in dev.
               See mediaSrc(). */}
@@ -152,8 +152,8 @@ export default function RecipeHero({ recipe }) {
           </div>
         )}
 
-        <div className="mt-8 flex flex-wrap items-start gap-3 print:hidden">
-          <a href="#przepis" className="btn btn-primary btn-lg">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-start print:hidden">
+          <a href="#przepis" className="btn btn-primary btn-lg col-span-2 sm:col-span-1">
             Przejdź do przepisu
             <ArrowRightIcon className="w-4 h-4 rotate-90" />
           </a>
@@ -162,7 +162,7 @@ export default function RecipeHero({ recipe }) {
               <PlayIcon className="w-3.5 h-3.5" /> Wideo
             </a>
           )}
-          <SaveRecipeButton recipeId={recipe.id} />
+          <SaveRecipeButton recipeId={recipe.id} className={recipe.videoUrl ? "" : "col-span-2 sm:col-span-1"} />
         </div>
       </div>
     </section>

@@ -1,4 +1,5 @@
 import Head from 'next/head'
+import { DEFAULT_OG_IMAGE } from '../../lib/og'
 import Link from 'next/link'
 import { GetStaticPaths, GetStaticProps } from 'next'
 import Container from '../../components/container'
@@ -109,6 +110,10 @@ export default function IngredientConverter({ ing, similar }: { ing: Ingredient;
         <meta property="og:title" content={`${ing.name} w gramach - ${SITE_TITLE}`} />
         <meta property="og:url" content={canonical} />
         <meta property="og:site_name" content={SITE_TITLE} />
+        <meta property="og:image" content={DEFAULT_OG_IMAGE.url} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       </Head>
@@ -192,7 +197,9 @@ export default function IngredientConverter({ ing, similar }: { ing: Ingredient;
                           const v = gramsToMeasure(ing, m, g)!
                           return (
                             <td key={m} className={`${TABLE.td} text-right text-gray-600 tabular-nums whitespace-nowrap`}>
-                              ~{formatMeasureValue(v)} {measureForm(m, v)}
+                              ~{formatMeasureValue(v)}
+                              {/* phones: the unit is in the column header */}
+                              <span className="hidden sm:inline"> {measureForm(m, v)}</span>
                             </td>
                           )
                         })}

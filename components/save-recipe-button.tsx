@@ -101,7 +101,7 @@ export default function SaveRecipeButton({
         onClick={toggle}
         disabled={busy}
         aria-pressed={saved}
-        className={`btn btn-lg disabled:opacity-60 ${
+        className={`btn btn-lg w-full sm:w-auto disabled:opacity-60 ${
           saved ? "bg-brand-50 text-brand-700 hover:bg-brand-100" : "btn-secondary"
         }`}
       >

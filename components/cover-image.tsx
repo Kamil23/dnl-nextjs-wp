@@ -22,7 +22,7 @@ export default function CoverImage({ title, coverImage, uri, protein, priority }
   const frame = (
     <div
       className={`relative overflow-hidden bg-gray-100 ${
-        uri ? "aspect-square rounded-[22px] lg:rounded-[28px]" : "aspect-[16/9] rounded-[28px]"
+        uri ? "aspect-square rounded-[22px] lg:rounded-[28px]" : "-mx-5 sm:mx-0 aspect-[4/3] sm:aspect-[16/9] sm:rounded-[28px]"
       }`}
     >
       {src && (

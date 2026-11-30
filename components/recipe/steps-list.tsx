@@ -15,7 +15,9 @@ export default function StepsList({ steps }) {
             id={`krok-${i + 1}`}
             className={`scroll-mt-24 py-6 first:pt-0 transition-opacity duration-500 ${done[i] ? "opacity-50" : ""}`}
           >
-            <div className="flex gap-5">
+            {/* Phones: number + title share a row, the body uses the full width
+                below. sm+: classic number column with the text beside it. */}
+            <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 sm:gap-x-5 items-center sm:items-start">
               <button
                 onClick={() => setDone((d) => ({ ...d, [i]: !d[i] }))}
                 className={`shrink-0 w-10 h-10 rounded-full text-[15px] font-semibold flex items-center justify-center transition duration-300 ease-apple tabular-nums ${
@@ -27,10 +29,12 @@ export default function StepsList({ steps }) {
               >
                 {done[i] ? "✓" : i + 1}
               </button>
-              <div className="pt-1.5 min-w-0">
-                {step.title && (
-                  <h3 className="text-[19px] font-semibold tracking-[-0.02em] text-gray-900 mb-1.5">{step.title}</h3>
-                )}
+              {step.title ? (
+                <h3 className="sm:pt-1.5 text-[19px] font-semibold tracking-[-0.02em] text-gray-900">{step.title}</h3>
+              ) : (
+                <span className="sm:hidden text-[13px] font-medium text-gray-500">Krok {i + 1}</span>
+              )}
+              <div className={`col-span-2 sm:col-span-1 sm:col-start-2 min-w-0 mt-3 ${step.title ? "sm:mt-1.5" : "sm:row-start-1 sm:mt-0 sm:pt-2"}`}>
                 <p className={`text-[17px] leading-[1.6] ${done[i] ? "text-gray-400 line-through decoration-gray-300" : "text-gray-700"}`}>
                   {step.body}
                 </p>

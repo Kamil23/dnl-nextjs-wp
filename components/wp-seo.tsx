@@ -1,6 +1,7 @@
 import Head from "next/head";
 import { SITE_TITLE, SITE_URL } from "../lib/constants";
 import type { YoastHeadJson } from "../lib/seo";
+import { DEFAULT_OG_IMAGE } from "../lib/og";
 
 type Props = {
   seo: YoastHeadJson | null;
@@ -33,7 +34,7 @@ export default function WpSeo({
         {fallbackTitle && <meta property="og:title" content={fallbackTitle} />}
         {canonical && <meta property="og:url" content={canonical} />}
         <meta property="og:site_name" content={SITE_TITLE} />
-        {fallbackOgImage && <meta property="og:image" content={fallbackOgImage} />}
+        <meta property="og:image" content={fallbackOgImage || DEFAULT_OG_IMAGE.url} />
       </Head>
     );
   }
@@ -68,6 +69,13 @@ export default function WpSeo({
           content={seo.article_modified_time}
         />
       )}
+      {/* pages without a photo (categories, static pages) share the brand card */}
+      {!seo.og_image?.length && [
+        <meta key="og-default" property="og:image" content={DEFAULT_OG_IMAGE.url} />,
+        <meta key="og-default-w" property="og:image:width" content={String(DEFAULT_OG_IMAGE.width)} />,
+        <meta key="og-default-h" property="og:image:height" content={String(DEFAULT_OG_IMAGE.height)} />,
+        <meta key="og-default-t" property="og:image:type" content={DEFAULT_OG_IMAGE.type} />,
+      ]}
       {seo.og_image?.map((img) => [
         <meta key={`${img.url}-u`} property="og:image" content={img.url} />,
         img.width ? (
@@ -93,9 +101,8 @@ export default function WpSeo({
         ) : null,
       ])}
       {seo.author && <meta name="author" content={seo.author} />}
-      {seo.twitter_card && (
-        <meta name="twitter:card" content={seo.twitter_card} />
-      )}
+      {/* large previews everywhere (Yoast only emitted it on some pages) */}
+      <meta name="twitter:card" content={seo.twitter_card || "summary_large_image"} />
       {seo.schema && (
         <script
           type="application/ld+json"

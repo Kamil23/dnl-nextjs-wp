@@ -1,4 +1,5 @@
 import Head from 'next/head'
+import { DEFAULT_OG_IMAGE } from '../lib/og'
 import { useState } from 'react'
 import { GetStaticProps } from 'next'
 import MoreStories from '../components/more-stories'
@@ -97,6 +98,10 @@ export default function Index({ latest, collection, tiles, totalPages, tiktokVid
         <meta property="og:description" content={SITE_DESCRIPTION} />
         <meta property="og:url" content={`${SITE_URL}/`} />
         <meta property="og:site_name" content={SITE_TITLE} />
+        <meta property="og:image" content={DEFAULT_OG_IMAGE.url} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_JSONLD) }}

@@ -84,7 +84,7 @@ export default function IngredientsCard({
   const factor = baseServings ? servings / baseServings : 1;
 
   return (
-    <div className="card p-6 md:p-7 print-recipe">
+    <div className="lg:card lg:p-7 print-recipe">
       <div className="flex items-center justify-between gap-3 mb-5">
         <h2 className="text-[24px] font-semibold tracking-[-0.025em]">Składniki</h2>
         {baseServings && (

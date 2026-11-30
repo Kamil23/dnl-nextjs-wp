@@ -145,15 +145,32 @@ export function escapeHtml(s: string) {
     .replace(/"/g, "&quot;");
 }
 
-// Table-based 600px shell (email clients have no flex/grid), warm brand
-// palette, hidden preheader (the line shown next to the subject in the inbox
+// Mail palette = the website's design tokens (Apple greys + brand orange),
+// so a mail looks like it came from the same place as the site.
+export const FONT_STACK = `font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,'Segoe UI',Roboto,Arial,sans-serif;`;
+
+export const MAIL = {
+  bg: "#F5F5F7",
+  card: "#FFFFFF",
+  text: "#1D1D1F",
+  muted: "#6E6E73",
+  faint: "#86868B",
+  hairline: "#E3E3E8",
+  surface: "#F5F5F7",
+  brand: "#C94A0A",
+  brandText: "#A33B0B",
+  brandSoft: "#FFF7F1",
+};
+
+// Table-based 600px shell (email clients have no flex/grid), site palette,
+// hidden preheader (the line shown next to the subject in the inbox
 // list - a proven open-rate lever) and a spam-compliant footer.
 export function mailShell(inner: string, unsubToken?: string, preheader?: string) {
   const footer = unsubToken
     ? `<tr><td style="padding:20px 28px 28px;text-align:center;">
-         <p style="margin:0;font-size:12px;line-height:1.6;color:#a8a29e;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;">
+         <p style="margin:0;font-size:12px;line-height:1.6;color:${MAIL.faint};${FONT_STACK}">
            Dostajesz tę wiadomość, bo zapisałaś(-eś) się na ${escapeHtml(SITE_TITLE)} (dietanaluzie.pl).<br/>
-           <a href="${unsubscribeUrl(unsubToken)}" style="color:#a8a29e;">Wypisz się</a> · odpowiedz na tego maila, jeśli masz pytanie
+           <a href="${unsubscribeUrl(unsubToken)}" style="color:${MAIL.faint};">Wypisz się</a> · odpowiedz na tego maila, jeśli masz pytanie
          </p>
        </td></tr>`
     : "";
@@ -172,16 +189,17 @@ export function mailShell(inner: string, unsubToken?: string, preheader?: string
   }
 </style>
 </head>
-<body style="margin:0;padding:0;background:#faf6f0;">
+<body style="margin:0;padding:0;background:${MAIL.bg};">
 ${pre}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf6f0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${MAIL.bg};">
 <tr><td align="center" style="padding:24px 8px;">
-  <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background:#ffffff;border-radius:20px;overflow:hidden;">
-    <tr><td class="px" style="padding:28px 28px 0;text-align:center;">
-      <div style="font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:24px;font-weight:800;letter-spacing:-0.5px;color:#1f2937;">dieta na luzie 🧡</div>
-      <div style="font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:13px;color:#a8a29e;margin-top:2px;">jak jeść i nie zwariować?</div>
+  <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background:${MAIL.card};border-radius:24px;overflow:hidden;">
+    <tr><td class="px" style="padding:32px 32px 0;">
+      <div style="${FONT_STACK}font-size:20px;font-weight:600;letter-spacing:-0.4px;color:${MAIL.text};">dieta na luzie</div>
+      <div style="${FONT_STACK}font-size:13px;color:${MAIL.faint};margin-top:2px;">Jak jeść i nie zwariować?</div>
+      <div style="height:1px;background:${MAIL.hairline};margin-top:22px;line-height:1px;font-size:1px;">&nbsp;</div>
     </td></tr>
-    <tr><td class="px" style="padding:20px 28px 8px;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1f2937;">
+    <tr><td class="px" style="padding:24px 32px 8px;${FONT_STACK}color:${MAIL.text};font-size:16px;line-height:1.6;">
       ${inner}
     </td></tr>
     ${footer}
@@ -193,15 +211,17 @@ ${pre}
 
 // Bulletproof button: padded table cell with bgcolor renders everywhere
 // (a styled <a> alone collapses in Outlook)
-export function mailButton(href: string, label: string, bg = "#111827", color = "#ffffff") {
+export function mailButton(href: string, label: string, bg = MAIL.text, color = "#ffffff") {
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0;">
     <tr><td bgcolor="${bg}" style="border-radius:999px;">
-      <a href="${href}" style="display:inline-block;padding:14px 28px;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:16px;font-weight:700;color:${color};text-decoration:none;border-radius:999px;">${escapeHtml(label)}</a>
+      <a href="${href}" style="display:inline-block;padding:14px 28px;${FONT_STACK}font-size:16px;font-weight:600;color:${color};text-decoration:none;border-radius:999px;">${escapeHtml(label)}</a>
     </td></tr>
   </table>`;
 }
 
 const button = (href: string, label: string) => mailButton(href, label);
+// The one main action of a mail, in brand orange (same as .btn-primary)
+export const mailButtonPrimary = (href: string, label: string) => mailButton(href, label, MAIL.brand, "#ffffff");
 
 export function confirmMail(token: string, magnet: string | null) {
   const m = magnet ? MAGNETS[magnet] : null;
@@ -215,9 +235,9 @@ export function confirmMail(token: string, magnet: string | null) {
     html: mailShell(
       `
       <p style="margin:0 0 16px;font-size:16px;line-height:1.6;">Cześć! Jeden klik i gotowe:</p>
-      <div style="margin:0 0 20px;">${button(confirmUrl(token), "Potwierdzam zapis ✓")}</div>
-      <p style="margin:0 0 8px;color:#6b7280;font-size:14px;line-height:1.6;">${promise}</p>
-      <p style="margin:0 0 20px;color:#9ca3af;font-size:13px;">Jeśli to nie Ty, po prostu zignoruj tę wiadomość.</p>
+      <div style="margin:0 0 20px;">${mailButtonPrimary(confirmUrl(token), "Potwierdzam zapis")}</div>
+      <p style="margin:0 0 8px;color:${MAIL.muted};font-size:15px;line-height:1.6;">${promise}</p>
+      <p style="margin:0 0 20px;color:${MAIL.faint};font-size:13px;">Jeśli to nie Ty, po prostu zignoruj tę wiadomość.</p>
     `,
       undefined,
       "Jeden klik i prezent jest Twój"
@@ -229,7 +249,7 @@ export function welcomeMail(token: string, magnet: string | null) {
   const m = magnet ? MAGNETS[magnet] : null;
   const magnetBlock = m?.file
     ? `<p style="margin:0 0 8px;font-size:16px;">Twój prezent czeka:</p>
-       <div style="margin:0 0 20px;">${mailButton(`${SITE_URL}${m.file}`, `Pobieram PDF 🎁`, "#f59e0b", "#1f2937")}</div>`
+       <div style="margin:0 0 20px;">${mailButtonPrimary(`${SITE_URL}${m.file}`, "Pobieram PDF")}</div>`
     : m
       ? `<p style="margin:0 0 20px;font-size:16px;">Jesteś na liście oczekujących Planera. Odezwę się, gdy będzie gotowy do testów.</p>`
       : "";
@@ -239,8 +259,8 @@ export function welcomeMail(token: string, magnet: string | null) {
       `
       <p style="margin:0 0 16px;font-size:16px;line-height:1.6;">Dzięki za zapis! To ja, Roksana.</p>
       ${magnetBlock}
-      <p style="margin:0 0 8px;color:#6b7280;font-size:14px;line-height:1.6;">Co jakiś czas wyślę Ci nowe przepisy z moich rolek, sezonowe pomysły i rzeczy, których nie wrzucam nigdzie indziej.</p>
-      <p style="margin:0 0 20px;color:#6b7280;font-size:14px;">Na start zajrzyj po inspiracje: <a href="${SITE_URL}/kategoria/przepisy/" style="color:#b45309;font-weight:600;">wszystkie przepisy →</a></p>
+      <p style="margin:0 0 8px;color:${MAIL.muted};font-size:15px;line-height:1.6;">Co jakiś czas wyślę Ci nowe przepisy z moich rolek, sezonowe pomysły i rzeczy, których nie wrzucam nigdzie indziej.</p>
+      <p style="margin:0 0 20px;color:${MAIL.muted};font-size:15px;">Na start zajrzyj po inspiracje: <a href="${SITE_URL}/kategoria/przepisy/" style="color:${MAIL.brandText};font-weight:600;text-decoration:none;">wszystkie przepisy ›</a></p>
     `,
       token,
       m?.file ? "Twój PDF jest w środku" : "Miło Cię widzieć!"

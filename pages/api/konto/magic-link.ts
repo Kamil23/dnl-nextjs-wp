@@ -7,6 +7,8 @@ import {
   newToken,
   normalizeEmail,
   sendMail,
+  MAIL,
+  mailButtonPrimary,
 } from "../../../lib/server/newsletter";
 import { SITE_TITLE, SITE_URL } from "../../../lib/constants";
 
@@ -52,9 +54,9 @@ function loginMail(url: string) {
     html: mailShell(
       `
       <p style="margin:0 0 16px;font-size:16px;line-height:1.6;">Cześć! Kliknij, aby się zalogować:</p>
-      <div style="margin:0 0 20px;">${mailButton(url, "Zaloguj mnie")}</div>
-      <p style="margin:0 0 8px;color:#6b7280;font-size:14px;line-height:1.6;">Link działa 15 minut i można go użyć tylko raz.</p>
-      <p style="margin:0 0 20px;color:#9ca3af;font-size:13px;">Jeśli to nie Ty, po prostu zignoruj tę wiadomość.</p>
+      <div style="margin:0 0 20px;">${mailButtonPrimary(url, "Zaloguj mnie")}</div>
+      <p style="margin:0 0 8px;color:${MAIL.muted};font-size:15px;line-height:1.6;">Link działa 15 minut i można go użyć tylko raz.</p>
+      <p style="margin:0 0 20px;color:${MAIL.faint};font-size:13px;">Jeśli to nie Ty, po prostu zignoruj tę wiadomość.</p>
     `,
       undefined,
       "Jeden klik i jesteś w środku"

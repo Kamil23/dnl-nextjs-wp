@@ -9,7 +9,7 @@ import { listThemedRecipes } from "../queries";
 import { getTopReadPaths } from "./ga";
 import { SITE_URL } from "../constants";
 import { absUrl } from "../seo";
-import { escapeHtml, mailShell, mailButton, MAGNETS } from "./newsletter";
+import { escapeHtml, mailShell, mailButton, MAGNETS, FONT_STACK, mailButtonPrimary } from "./newsletter";
 
 const { recipes, newsletterEditions } = dbSchema;
 
@@ -161,15 +161,15 @@ function utm(uri: string, edition: number) {
   return `${SITE_URL}${uri}${sep}utm_source=newsletter&utm_medium=email&utm_campaign=wydanie-${edition}`;
 }
 
-const FONT = `font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;`;
+const FONT = FONT_STACK;
 
 function chips(item: EditionItem) {
-  const parts = [item.kcal ? `🔥 ${item.kcal} kcal/porcję` : null].filter(Boolean);
+  const parts = [item.kcal ? `${item.kcal} kcal/porcję` : null].filter(Boolean);
   if (!parts.length) return "";
   return `<div style="margin:6px 0 0;">${parts
     .map(
       (c) =>
-        `<span style="${FONT}display:inline-block;background:#fef3c7;color:#92400e;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin-right:6px;">${c}</span>`
+        `<span style="${FONT}display:inline-block;background:#F5F5F7;color:#48484A;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin-right:6px;">${c}</span>`
     )
     .join("")}</div>`;
 }
@@ -181,15 +181,15 @@ function heroCard(item: EditionItem, edition: number, eyebrow: string, cta = "Zo
     ? `<a href="${href}" style="text-decoration:none;"><img src="${escapeHtml(absUrl(item.heroImage))}" alt="${escapeHtml(item.title)}" width="544" style="display:block;width:100%;height:auto;max-height:300px;object-fit:cover;border-radius:16px;" /></a>`
     : "";
   const lead = item.lead
-    ? `<p style="${FONT}margin:8px 0 0;color:#6b7280;font-size:15px;line-height:1.6;">${escapeHtml(item.lead)}</p>`
+    ? `<p style="${FONT}margin:8px 0 0;color:#6E6E73;font-size:15px;line-height:1.6;">${escapeHtml(item.lead)}</p>`
     : "";
   return `<div style="margin:6px 0 26px;">
-    <p style="${FONT}margin:0 0 10px;font-size:12px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#b45309;">${escapeHtml(eyebrow)}</p>
+    <p style="${FONT}margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#C94A0A;">${escapeHtml(eyebrow)}</p>
     ${img}
-    <a href="${href}" style="${FONT}display:block;margin:14px 0 0;color:#111827;font-weight:800;font-size:22px;line-height:1.25;text-decoration:none;letter-spacing:-0.3px;">${escapeHtml(item.title)}</a>
+    <a href="${href}" style="${FONT}display:block;margin:14px 0 0;color:#1D1D1F;font-weight:600;font-size:22px;line-height:1.25;text-decoration:none;letter-spacing:-0.3px;">${escapeHtml(item.title)}</a>
     ${chips(item)}
     ${lead}
-    <div style="margin:16px 0 0;">${mailButton(href, cta, "#f59e0b", "#1f2937")}</div>
+    <div style="margin:16px 0 0;">${mailButtonPrimary(href, cta)}</div>
   </div>`;
 }
 
@@ -203,15 +203,15 @@ function miniRow(item: EditionItem, edition: number) {
     <tr>
       <td width="100" valign="top">${thumb}</td>
       <td valign="middle" style="padding-left:2px;">
-        <a href="${href}" style="${FONT}color:#111827;font-weight:700;font-size:16px;line-height:1.35;text-decoration:none;">${escapeHtml(item.title)}</a>
-        <div style="${FONT}margin-top:3px;color:#b45309;font-size:13px;font-weight:600;">${item.kcal ? `🔥 ${item.kcal} kcal` : ""}&nbsp;<span style="color:#d6d3d1;">·</span>&nbsp;<span style="color:#78716c;">otwórz →</span></div>
+        <a href="${href}" style="${FONT}color:#1D1D1F;font-weight:700;font-size:16px;line-height:1.35;text-decoration:none;">${escapeHtml(item.title)}</a>
+        <div style="${FONT}margin-top:3px;color:#C94A0A;font-size:13px;font-weight:600;">${item.kcal ? `${item.kcal} kcal` : ""}&nbsp;<span style="color:#D2D2D7;">·</span>&nbsp;<span style="color:#86868B;">otwórz →</span></div>
       </td>
     </tr>
   </table>`;
 }
 
 function sectionTitle(text: string) {
-  return `<h2 style="${FONT}font-size:12px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#b45309;margin:26px 0 14px;">${escapeHtml(text)}</h2>`;
+  return `<h2 style="${FONT}font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#C94A0A;margin:26px 0 14px;">${escapeHtml(text)}</h2>`;
 }
 
 export function renderEditionHtml(
@@ -241,8 +241,8 @@ export function renderEditionHtml(
       <tr>
         <td width="52" valign="top"><img src="${SITE_URL}/roksana-avatar.jpeg" alt="Roksana" width="44" height="44" style="display:block;width:44px;height:44px;border-radius:999px;object-fit:cover;" /></td>
         <td valign="middle">
-          <p style="${FONT}margin:0;font-size:15px;line-height:1.55;color:#374151;">${escapeHtml(content.odRoksany.trim())}</p>
-          <p style="${FONT}margin:2px 0 0;color:#a8a29e;font-size:13px;">Roksana 🧡</p>
+          <p style="${FONT}margin:0;font-size:15px;line-height:1.55;color:#1D1D1F;">${escapeHtml(content.odRoksany.trim())}</p>
+          <p style="${FONT}margin:2px 0 0;color:#86868B;font-size:13px;">Roksana</p>
         </td>
       </tr>
     </table>`);
@@ -263,9 +263,9 @@ export function renderEditionHtml(
         : content.sezon.items;
     if (seasonItems.length || true) {
       const when = content.sezon.inDays <= 1 ? "JUŻ JUTRO" : `ZA ${content.sezon.inDays} DNI`;
-      parts.push(`<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:16px;padding:18px 18px 6px;margin:26px 0 22px;">
-        <p style="${FONT}margin:0 0 4px;font-size:12px;font-weight:800;letter-spacing:0.1em;color:#c2410c;">⏳ ${when}</p>
-        <p style="${FONT}margin:0 0 14px;font-size:18px;font-weight:800;color:#1f2937;">${escapeHtml(content.sezon.title)}</p>
+      parts.push(`<div style="background:#FFF7F1;border-radius:16px;padding:18px 18px 6px;margin:26px 0 22px;">
+        <p style="${FONT}margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:0.1em;color:#C94A0A;">${when}</p>
+        <p style="${FONT}margin:0 0 14px;font-size:18px;font-weight:600;color:#1D1D1F;">${escapeHtml(content.sezon.title)}</p>
         ${seasonItems.map((i) => miniRow(i, number)).join("\n")}
         <div style="margin:4px 0 14px;">${mailButton(utm(`/sezon/${content.sezon.key}/`, number), "Wszystkie przepisy sezonu →")}</div>
       </div>`);
@@ -282,7 +282,7 @@ export function renderEditionHtml(
     parts.push(sectionTitle("Hit ostatnich dni"));
     if (content.hit.views) {
       parts.push(
-        `<p style="${FONT}margin:-6px 0 10px;color:#78716c;font-size:13px;">${content.hit.views.toLocaleString("pl-PL")} osób już to widziało. Dołączasz?</p>`
+        `<p style="${FONT}margin:-6px 0 10px;color:#86868B;font-size:13px;">${content.hit.views.toLocaleString("pl-PL")} osób już to widziało. Dołączasz?</p>`
       );
     }
     parts.push(miniRow(content.hit.item, number));
@@ -291,8 +291,8 @@ export function renderEditionHtml(
   if (content.pytanie.enabled && content.pytanie.q.trim()) {
     parts.push(sectionTitle("Pytanie od Was"));
     parts.push(
-      `<p style="${FONT}margin:0 0 6px;font-weight:700;font-size:15px;color:#111827;">„${escapeHtml(content.pytanie.q.trim())}"</p>
-       <p style="${FONT}margin:0 0 16px;color:#374151;font-size:15px;line-height:1.6;">${escapeHtml(content.pytanie.a.trim())}</p>`
+      `<p style="${FONT}margin:0 0 6px;font-weight:700;font-size:15px;color:#1D1D1F;">„${escapeHtml(content.pytanie.q.trim())}"</p>
+       <p style="${FONT}margin:0 0 16px;color:#1D1D1F;font-size:15px;line-height:1.6;">${escapeHtml(content.pytanie.a.trim())}</p>`
     );
   }
 
@@ -302,9 +302,9 @@ export function renderEditionHtml(
       const href = m.file
         ? `${SITE_URL}${m.file}`
         : utm("/kalkulator-kalorii/", number);
-      parts.push(`<div style="background:#f5f5f4;border-radius:16px;padding:18px;margin:26px 0 8px;text-align:center;">
-        <p style="${FONT}margin:0 0 10px;font-size:15px;font-weight:700;color:#1f2937;">${escapeHtml(m.title)}</p>
-        <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto;"><tr><td>${mailButton(href, m.file ? "Pobieram 🎁" : "Zapisuję się →")}</td></tr></table>
+      parts.push(`<div style="background:#F5F5F7;border-radius:16px;padding:18px;margin:26px 0 8px;text-align:center;">
+        <p style="${FONT}margin:0 0 10px;font-size:15px;font-weight:700;color:#1D1D1F;">${escapeHtml(m.title)}</p>
+        <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto;"><tr><td>${mailButton(href, m.file ? "Pobieram PDF" : "Zapisuję się")}</td></tr></table>
       </div>`);
     }
   }
@@ -312,7 +312,7 @@ export function renderEditionHtml(
   // P.S. - statistically the most-read line; reply prompt doubles as a
   // deliverability signal (replies teach inboxes this sender matters)
   parts.push(
-    `<p style="${FONT}margin:26px 0 20px;color:#57534e;font-size:14px;line-height:1.6;border-top:1px solid #f5f5f4;padding-top:18px;"><strong>PS.</strong> Masz pytanie o któryś przepis albo pomysł, co mam ugotować następne? Po prostu odpisz na tego maila, czytam wszystko.</p>`
+    `<p style="${FONT}margin:26px 0 20px;color:#6E6E73;font-size:14px;line-height:1.6;border-top:1px solid #F5F5F7;padding-top:18px;"><strong>PS.</strong> Masz pytanie o któryś przepis albo pomysł, co mam ugotować następne? Po prostu odpisz na tego maila, czytam wszystko.</p>`
   );
 
   const preheader =
